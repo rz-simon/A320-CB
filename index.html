@@ -1,0 +1,1877 @@
+<!DOCTYPE html>
+<html lang="es" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="A320 C/B" />
+  <meta name="theme-color" content="#0f172a" />
+  <title>A320 Circuit Breaker Locator</title>
+  <link id="dynamic-favicon" rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Cdefs%3E%3ClinearGradient id='bg' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%233b434d'/%3E%3Cstop offset='100%25' stop-color='%23181d23'/%3E%3C/linearGradient%3E%3ClinearGradient id='grn' x1='0' y1='0' x2='1' y2='0'%3E%3Cstop offset='0%25' stop-color='%233d5a35'/%3E%3Cstop offset='40%25' stop-color='%235b824f'/%3E%3Cstop offset='100%25' stop-color='%232e4627'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect x='4' y='4' width='120' height='120' rx='26' fill='url(%23bg)' stroke='%2364748b' stroke-width='3'/%3E%3Cpath d='M68 15 L52 38 H63 L58 53 L76 30 H65 Z' fill='%23ffffff'/%3E%3Crect x='40' y='52' width='48' height='62' rx='12' fill='%230b0f14'/%3E%3Crect x='47' y='69' width='34' height='41' rx='7' fill='url(%23grn)'/%3E%3Crect x='43' y='62' width='42' height='8' rx='3' fill='%23b91c1c'/%3E%3Crect x='42' y='55' width='44' height='8' rx='4' fill='url(%23grn)'/%3E%3C/svg%3E" />
+  <link id="dynamic-apple-icon" rel="apple-touch-icon" sizes="180x180" href="" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            cockpit: {
+              950: '#070b14',
+              900: '#0f172a',
+              850: '#162033',
+              800: '#1e293b',
+              700: '#334155',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(100, 116, 139, 0.45); border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(100, 116, 139, 0.7); }
+
+    @keyframes pulseRing {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.75); }
+      50% { box-shadow: 0 0 0 6px rgba(245, 158, 11, 0); }
+    }
+    .cb-highlight-pulse {
+      animation: pulseRing 1.5s infinite;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-cockpit-950 dark:text-slate-100 font-sans antialiased min-h-screen flex flex-col transition-colors duration-200 selection:bg-sky-500/30">
+
+  <!-- HEADER PRINCIPAL -->
+  <header class="sticky top-0 z-30 bg-white/95 dark:bg-cockpit-900/95 backdrop-blur border-b border-slate-200 dark:border-slate-800 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+      <div class="flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <!-- Ícono Oficial A320 Green Circuit Breaker -->
+          <div class="w-11 h-11 rounded-xl shadow-md shrink-0 overflow-hidden ring-1 ring-slate-300 dark:ring-slate-700/80">
+            <svg id="app-brand-cb-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" class="w-full h-full block">
+              <defs>
+                <linearGradient id="cbPanelMetal" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#48515c"/>
+                  <stop offset="50%" stop-color="#2a313a"/>
+                  <stop offset="100%" stop-color="#171c22"/>
+                </linearGradient>
+                <linearGradient id="cbGreenBody" x1="0%" y1="0%" x2="100%" y2="0%">
+                  <stop offset="0%" stop-color="#36522f"/>
+                  <stop offset="35%" stop-color="#5d8451"/>
+                  <stop offset="70%" stop-color="#46683d"/>
+                  <stop offset="100%" stop-color="#293f23"/>
+                </linearGradient>
+                <linearGradient id="cbRedCollar" x1="0%" y1="0%" x2="100%" y2="0%">
+                  <stop offset="0%" stop-color="#8f1d1d"/>
+                  <stop offset="38%" stop-color="#dc2626"/>
+                  <stop offset="100%" stop-color="#7f1d1d"/>
+                </linearGradient>
+              </defs>
+              <!-- Base metálica cepillada -->
+              <rect x="2" y="2" width="124" height="124" rx="26" fill="url(#cbPanelMetal)" stroke="#64748b" stroke-width="2.5"/>
+              <!-- Trazas sutiles de circuito -->
+              <path d="M4 62 H28 L38 52 H90 L100 62 H124 M4 76 H24 L34 86 H94 L104 76 H124" fill="none" stroke="#94a3b8" stroke-opacity="0.16" stroke-width="2"/>
+              <!-- Rayo blanco superior -->
+              <path d="M69 13 L51 37 H63 L57 52 L77 28 H65 Z" fill="#ffffff"/>
+              <!-- Alojamiento oscuro del breaker -->
+              <rect x="38" y="51" width="52" height="65" rx="13" fill="#090d12" stroke="#1e293b" stroke-width="1.5"/>
+              <!-- Cuerpo cilíndrico verde oliva -->
+              <rect x="46" y="69" width="36" height="43" rx="8" fill="url(#cbGreenBody)"/>
+              <!-- Banda roja de disparo (tripped band) -->
+              <rect x="42" y="62" width="44" height="8" rx="3" fill="url(#cbRedCollar)"/>
+              <!-- Cabezal superior verde oliva -->
+              <rect x="41" y="54" width="46" height="9" rx="4.5" fill="url(#cbGreenBody)"/>
+              <line x1="45" y1="56" x2="83" y2="56" stroke="#8ab87c" stroke-opacity="0.45" stroke-width="1.2" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <h1 class="text-base sm:text-lg font-bold tracking-tight text-slate-900 dark:text-white">A320 Circuit Breaker Locator</h1>
+              <span class="px-2 py-0.5 rounded-md text-[11px] font-mono font-semibold bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border border-emerald-500/30">ATA 21–70 COMPLETO</span>
+            </div>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Base de datos exhaustiva por Panel, Locación alfabética, FIN Number y plano visual VU</p>
+          </div>
+        </div>
+
+        <!-- Botón Tema Claro/Oscuro (Móvil) -->
+        <button onclick="toggleTheme()" title="Cambiar tema claro/oscuro" class="md:hidden p-2.5 rounded-xl bg-slate-100 dark:bg-cockpit-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300">
+          <svg class="w-4 h-4 hidden dark:block" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+          <svg class="w-4 h-4 block dark:hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>
+        </button>
+      </div>
+
+      <!-- Controles de navegación y tema -->
+      <div class="flex items-center gap-2 self-start md:self-auto">
+        <div class="flex items-center gap-1.5 bg-slate-100 dark:bg-cockpit-950 p-1 rounded-xl border border-slate-200 dark:border-slate-800">
+          <button id="tab-search" onclick="switchView('search')" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1.5 bg-sky-500 text-slate-950 shadow-sm">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 104.5 4.5a7.5 7.5 0 0012.15 12.15z"/></svg>
+            Buscador C/B
+          </button>
+          <button id="tab-panels" onclick="switchView('panels')" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1.5 text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7"/></svg>
+            Ubicación de Paneles
+          </button>
+        </div>
+
+        <button onclick="toggleTheme()" title="Cambiar tema claro/oscuro" class="hidden md:flex p-2 rounded-xl bg-slate-100 dark:bg-cockpit-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:border-sky-500 transition">
+          <svg class="w-4 h-4 hidden dark:block" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+          <svg class="w-4 h-4 block dark:hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- CONTENIDO PRINCIPAL -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 py-5 space-y-5">
+
+    <!-- ========================================================= -->
+    <!-- VISTA 1: BUSCADOR DE CIRCUIT BREAKERS                     -->
+    <!-- ========================================================= -->
+    <section id="view-search" class="space-y-4">
+
+      <!-- Caja de Búsqueda + Filtros -->
+      <div class="bg-white dark:bg-cockpit-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-sm space-y-3">
+        <div class="relative">
+          <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 104.5 4.5a7.5 7.5 0 0012.15 12.15z" />
+            </svg>
+          </div>
+          <input
+            id="search-input"
+            type="text"
+            autocomplete="off"
+            placeholder="Buscar por Locación (ej. A01, D07, M33, HA14), FIN Number (ej. 1KC1, 2GG, 4FP1), Sistema (FADEC, ADIRU, FUEL) o ATA..."
+            class="w-full bg-slate-50 dark:bg-cockpit-950 border border-slate-300 dark:border-slate-700 focus:border-sky-500 focus:ring-2 focus:ring-sky-500/20 rounded-xl pl-11 pr-11 py-3 text-sm sm:text-base text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 outline-none transition"
+          />
+          <button
+            id="clear-search"
+            onclick="clearSearch()"
+            title="Limpiar búsqueda"
+            class="hidden absolute inset-y-0 right-0 pr-3.5 flex items-center text-slate-400 hover:text-slate-700 dark:hover:text-white transition"
+          >
+            <span class="w-6 h-6 rounded-lg bg-slate-200 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 flex items-center justify-center text-xs font-bold">✕</span>
+          </button>
+        </div>
+
+        <!-- Pestañas de Filtro por Panel con conteo en vivo -->
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 pt-1">
+          <div id="panel-pills" class="flex items-center gap-1.5 overflow-x-auto pb-1">
+            <!-- Generado dinámicamente por JS -->
+          </div>
+
+          <div class="flex items-center justify-between lg:justify-end gap-3 shrink-0">
+            <span id="results-count" class="text-xs font-mono font-semibold px-2.5 py-1 rounded-lg bg-sky-500/10 text-sky-700 dark:text-sky-400 border border-sky-500/25">
+              0 registros
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Contenedor de Resultados Agrupados por Panel -->
+      <div id="grouped-results-container" class="space-y-5">
+        <!-- Generado dinámicamente por JS -->
+      </div>
+
+      <!-- Estado Vacío -->
+      <div id="empty-state" class="hidden bg-white dark:bg-cockpit-900 border border-slate-200 dark:border-slate-800 rounded-2xl py-14 px-4 text-center space-y-2 shadow-sm">
+        <div class="w-12 h-12 rounded-2xl bg-slate-100 dark:bg-slate-800 text-slate-400 mx-auto flex items-center justify-center">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9.172 16.172a4 4 0 015.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+        </div>
+        <p class="text-sm font-semibold text-slate-800 dark:text-slate-200">No se encontraron Circuit Breakers</p>
+        <p class="text-xs text-slate-500 dark:text-slate-400">Intenta buscar por otra coordenada (ej. <span class="font-mono text-sky-600 dark:text-sky-400">A01</span>), FIN (<span class="font-mono text-amber-600 dark:text-amber-400">1KC1</span>) o sistema (<span class="text-slate-700 dark:text-slate-300">FADEC, ADIRU, HYD</span>).</p>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- VISTA 2: EXPLORADOR VISUAL DE UBICACIÓN DE PANELES        -->
+    <!-- ========================================================= -->
+    <section id="view-panels" class="hidden space-y-5">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+
+        <!-- Columna Izquierda: Diagramas SVG Esquemáticos del A320 -->
+        <div class="lg:col-span-5 bg-white dark:bg-cockpit-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-sm flex flex-col justify-between space-y-4">
+          <div class="flex items-center justify-between">
+            <div>
+              <h2 class="text-sm font-bold text-slate-900 dark:text-white uppercase tracking-wide">Ubicación Física de Paneles VU</h2>
+              <p class="text-xs text-slate-500 dark:text-slate-400">Selecciona una zona en el esquema del A320 o en los botones</p>
+            </div>
+            <span class="px-2 py-0.5 rounded-md bg-sky-500/15 text-sky-700 dark:text-sky-400 border border-sky-500/30 text-[11px] font-mono">A320 VU</span>
+          </div>
+
+          <!-- Diagrama SVG Interactivo: Vista Isométrica Cockpit / Avionics + Cabina -->
+          <div class="bg-slate-900 border border-slate-800 rounded-xl p-3 relative overflow-hidden">
+            <svg viewBox="0 0 440 250" class="w-full h-auto select-none">
+              <defs>
+                <pattern id="gridPattern" width="20" height="20" patternUnits="userSpaceOnUse">
+                  <path d="M 20 0 L 0 0 0 20" fill="none" stroke="#1e293b" stroke-width="0.6"/>
+                </pattern>
+              </defs>
+              <rect width="440" height="250" fill="url(#gridPattern)" />
+
+              <!-- Fuselaje superior esquemático A320 -->
+              <path d="M 24,125 C 24,88 58,76 102,76 L 365,76 C 396,76 416,100 426,125 C 416,150 396,174 365,174 L 102,174 C 58,174 24,162 24,125 Z" fill="#162033" stroke="#475569" stroke-width="1.8"/>
+              <!-- Alas -->
+              <path d="M 195,76 L 245,14 L 266,14 L 235,76 Z" fill="#162033" stroke="#334155" stroke-width="1.5"/>
+              <path d="M 195,174 L 245,236 L 266,236 L 235,174 Z" fill="#162033" stroke="#334155" stroke-width="1.5"/>
+              <!-- Estabilizadores -->
+              <path d="M 384,80 L 415,44 L 428,44 L 408,86 Z" fill="#162033" stroke="#334155" stroke-width="1.2"/>
+              <path d="M 384,170 L 415,206 L 428,206 L 408,164 Z" fill="#162033" stroke="#334155" stroke-width="1.2"/>
+
+              <!-- Mamparo Cockpit / Cabina -->
+              <line x1="126" y1="77" x2="126" y2="173" stroke="#64748b" stroke-width="1.5" stroke-dasharray="3 3"/>
+              <text x="75" y="66" fill="#94a3b8" font-size="9" font-family="JetBrains Mono" text-anchor="middle">COCKPIT / AVIONICS</text>
+              <text x="255" y="66" fill="#94a3b8" font-size="9" font-family="JetBrains Mono" text-anchor="middle">CABIN GALLEYS (FWD &amp; AFT)</text>
+
+              <!-- 49VU: Cockpit Overhead -->
+              <g class="cursor-pointer" onclick="selectVisualPanel('49VU')">
+                <rect id="svg-zone-49VU" x="46" y="112" width="34" height="26" rx="4" fill="#0284c7" stroke="#38bdf8" stroke-width="1.8"/>
+                <text x="63" y="128" fill="#ffffff" font-size="9" font-weight="bold" font-family="JetBrains Mono" text-anchor="middle">49VU</text>
+              </g>
+
+              <!-- 106VU: LH Avionics Compartment -->
+              <g class="cursor-pointer" onclick="selectVisualPanel('106VU')">
+                <rect id="svg-zone-106VU" x="68" y="81" width="38" height="19" rx="4" fill="#1e293b" stroke="#64748b" stroke-width="1.2"/>
+                <text x="87" y="94" fill="#e2e8f0" font-size="8.5" font-weight="bold" font-family="JetBrains Mono" text-anchor="middle">106VU</text>
+              </g>
+
+              <!-- 105VU: RH Avionics Compartment -->
+              <g class="cursor-pointer" onclick="selectVisualPanel('105VU')">
+                <rect id="svg-zone-105VU" x="68" y="150" width="38" height="19" rx="4" fill="#1e293b" stroke="#64748b" stroke-width="1.2"/>
+                <text x="87" y="163" fill="#e2e8f0" font-size="8.5" font-weight="bold" font-family="JetBrains Mono" text-anchor="middle">105VU</text>
+              </g>
+
+              <!-- 121VU - 125VU: Cockpit Rear Wall (120VU) -->
+              <g class="cursor-pointer" onclick="selectVisualPanel('121VU')">
+                <rect id="svg-zone-121VU" x="108" y="103" width="30" height="44" rx="4" fill="#1e293b" stroke="#64748b" stroke-width="1.2"/>
+                <text x="123" y="121" fill="#e2e8f0" font-size="7.5" font-weight="bold" font-family="JetBrains Mono" text-anchor="middle">121-</text>
+                <text x="123" y="132" fill="#e2e8f0" font-size="7.5" font-weight="bold" font-family="JetBrains Mono" text-anchor="middle">125VU</text>
+              </g>
+
+              <!-- 2000VU: FWD Cabin Galley -->
+              <g class="cursor-pointer" onclick="selectVisualPanel('2000VU')">
+                <rect id="svg-zone-2000VU" x="152" y="84" width="44" height="22" rx="4" fill="#1e293b" stroke="#64748b" stroke-width="1.2"/>
+                <text x="174" y="98" fill="#e2e8f0" font-size="8.5" font-weight="bold" font-family="JetBrains Mono" text-anchor="middle">2000VU</text>
+              </g>
+
+              <!-- 2001VU: AFT Cabin Galley -->
+              <g class="cursor-pointer" onclick="selectVisualPanel('2001VU')">
+                <rect id="svg-zone-2001VU" x="322" y="144" width="44" height="22" rx="4" fill="#1e293b" stroke="#64748b" stroke-width="1.2"/>
+                <text x="344" y="158" fill="#e2e8f0" font-size="8.5" font-weight="bold" font-family="JetBrains Mono" text-anchor="middle">2001VU</text>
+              </g>
+
+              <text x="18" y="28" fill="#64748b" font-size="9" font-family="JetBrains Mono">LH (IZQ)</text>
+              <text x="18" y="232" fill="#64748b" font-size="9" font-family="JetBrains Mono">RH (DER)</text>
+            </svg>
+          </div>
+
+          <!-- Selector rápido de zonas físicas -->
+          <div class="grid grid-cols-2 gap-2 text-xs">
+            <button onclick="selectVisualPanel('49VU')" id="btn-zone-49VU" class="zone-btn p-2.5 rounded-xl border text-left transition bg-sky-500/15 border-sky-500 text-slate-900 dark:text-white">
+              <div class="font-mono font-bold text-sky-600 dark:text-sky-400">49VU</div>
+              <div class="text-[11px] text-slate-600 dark:text-slate-300 truncate">Cockpit Overhead Panel</div>
+            </button>
+            <button onclick="selectVisualPanel('105VU')" id="btn-zone-105VU" class="zone-btn p-2.5 rounded-xl border text-left transition bg-slate-50 dark:bg-cockpit-950 border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:border-slate-400">
+              <div class="font-mono font-bold">105VU</div>
+              <div class="text-[11px] text-slate-500 dark:text-slate-400 truncate">RH Avionics Compartment</div>
+            </button>
+            <button onclick="selectVisualPanel('106VU')" id="btn-zone-106VU" class="zone-btn p-2.5 rounded-xl border text-left transition bg-slate-50 dark:bg-cockpit-950 border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:border-slate-400">
+              <div class="font-mono font-bold">106VU</div>
+              <div class="text-[11px] text-slate-500 dark:text-slate-400 truncate">LH Avionics Compartment</div>
+            </button>
+            <button onclick="selectVisualPanel('121VU')" id="btn-zone-121VU" class="zone-btn p-2.5 rounded-xl border text-left transition bg-slate-50 dark:bg-cockpit-950 border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:border-slate-400">
+              <div class="font-mono font-bold">121VU – 125VU</div>
+              <div class="text-[11px] text-slate-500 dark:text-slate-400 truncate">Cockpit Rear Panel (120VU)</div>
+            </button>
+            <button onclick="selectVisualPanel('2000VU')" id="btn-zone-2000VU" class="zone-btn p-2.5 rounded-xl border text-left transition bg-slate-50 dark:bg-cockpit-950 border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:border-slate-400">
+              <div class="font-mono font-bold">2000VU</div>
+              <div class="text-[11px] text-slate-500 dark:text-slate-400 truncate">Cabin FWD Galley</div>
+            </button>
+            <button onclick="selectVisualPanel('2001VU')" id="btn-zone-2001VU" class="zone-btn p-2.5 rounded-xl border text-left transition bg-slate-50 dark:bg-cockpit-950 border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:border-slate-400">
+              <div class="font-mono font-bold">2001VU</div>
+              <div class="text-[11px] text-slate-500 dark:text-slate-400 truncate">Cabin AFT Galley</div>
+            </button>
+          </div>
+        </div>
+
+        <!-- Columna Derecha: Matriz Interactivo de Coordenadas del Panel -->
+        <div class="lg:col-span-7 bg-white dark:bg-cockpit-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-sm flex flex-col justify-between space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-200 dark:border-slate-800 pb-3">
+            <div>
+              <div class="flex items-center gap-2 flex-wrap">
+                <h2 id="visual-panel-title" class="text-base font-bold font-mono text-sky-600 dark:text-sky-400">PANEL 49VU</h2>
+                <span id="visual-panel-badge" class="px-2 py-0.5 rounded-md text-[11px] bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700">Cockpit Overhead Panel</span>
+              </div>
+              <p id="visual-panel-desc" class="text-xs text-slate-500 dark:text-slate-400 mt-1">Toca cualquier coordenada iluminada en la matriz para ver todos los Circuit Breakers asignados.</p>
+            </div>
+
+            <!-- Sub-selector para Cockpit Rear Panel (121VU / 122VU / 123VU / 124VU / 125VU) -->
+            <div id="rear-subtabs" class="hidden flex items-center gap-1 bg-slate-100 dark:bg-cockpit-950 p-1 rounded-xl border border-slate-200 dark:border-slate-800 self-start overflow-x-auto">
+              <button onclick="selectVisualPanel('121VU')" id="sub-121VU" class="px-2.5 py-1 rounded-lg text-xs font-mono font-semibold bg-sky-500 text-slate-950">121VU</button>
+              <button onclick="selectVisualPanel('122VU')" id="sub-122VU" class="px-2.5 py-1 rounded-lg text-xs font-mono font-semibold text-slate-600 dark:text-slate-300">122VU</button>
+              <button onclick="selectVisualPanel('123VU')" id="sub-123VU" class="px-2.5 py-1 rounded-lg text-xs font-mono font-semibold text-slate-600 dark:text-slate-300">123VU</button>
+              <button onclick="selectVisualPanel('124VU')" id="sub-124VU" class="px-2.5 py-1 rounded-lg text-xs font-mono font-semibold text-slate-600 dark:text-slate-300">124VU</button>
+              <button onclick="selectVisualPanel('125VU')" id="sub-125VU" class="px-2.5 py-1 rounded-lg text-xs font-mono font-semibold text-slate-600 dark:text-slate-300">125VU</button>
+            </div>
+          </div>
+
+          <!-- Cuadrícula visual de Circuit Breakers -->
+          <div class="bg-slate-900 border border-slate-800 rounded-xl p-3 overflow-x-auto max-h-[340px]">
+            <div id="panel-grid-container" class="min-w-[440px] space-y-1.5">
+              <!-- Matriz generada por JS -->
+            </div>
+          </div>
+
+          <!-- Detalle de la coordenada seleccionada -->
+          <div class="bg-slate-50 dark:bg-cockpit-850 border border-slate-200 dark:border-slate-700/80 rounded-xl p-3.5">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Detalle de Coordenada Seleccionada</span>
+              <span id="detail-coord-badge" class="font-mono text-xs font-bold px-2.5 py-0.5 rounded bg-amber-500/20 text-amber-700 dark:text-amber-300 border border-amber-500/40">49VU — A01</span>
+            </div>
+            <div id="detail-cb-list" class="space-y-2 text-xs">
+              <!-- Lista de C/B en esa celda -->
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- MODAL DE DETALLE Y UBICACIÓN EN PANEL AL TOCAR UN C/B -->
+  <div id="cb-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4" onclick="if(event.target === this) closeModal()">
+    <div class="bg-white dark:bg-cockpit-900 border border-slate-200 dark:border-slate-700 rounded-2xl max-w-2xl w-full shadow-2xl overflow-hidden">
+      <div class="flex items-center justify-between px-5 py-3.5 bg-slate-100 dark:bg-cockpit-850 border-b border-slate-200 dark:border-slate-800">
+        <div class="flex items-center gap-2 flex-wrap">
+          <span id="modal-panel-badge" class="px-2.5 py-1 rounded-lg font-mono text-xs font-bold bg-sky-500/20 text-sky-700 dark:text-sky-400 border border-sky-500/40">49VU</span>
+          <span id="modal-loc-badge" class="px-2.5 py-1 rounded-lg font-mono text-xs font-bold bg-amber-500/20 text-amber-700 dark:text-amber-300 border border-amber-500/40">A01</span>
+          <span id="modal-fin-badge" class="px-2.5 py-1 rounded-lg font-mono text-xs font-bold bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 border border-emerald-500/40">1KC1</span>
+        </div>
+        <button onclick="closeModal()" class="w-8 h-8 rounded-xl bg-slate-200 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 flex items-center justify-center text-sm font-bold transition">✕</button>
+      </div>
+
+      <div class="p-5 space-y-4">
+        <div>
+          <div class="text-[11px] uppercase tracking-wider text-slate-500 dark:text-slate-400 font-semibold">Sistema / Descripción (y variantes en la misma celda)</div>
+          <div id="modal-desc-list" class="mt-1.5 space-y-1.5">
+            <!-- Generado dinámicamente -->
+          </div>
+          <div id="modal-physical-loc" class="text-xs text-sky-600 dark:text-sky-400 mt-3 flex items-start gap-1.5 bg-sky-500/10 p-2.5 rounded-xl border border-sky-500/20">
+            <svg class="w-4 h-4 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+            <span>Cockpit Overhead Panel</span>
+          </div>
+        </div>
+
+        <!-- Mini plano visual iluminando exactamente la posición en el panel -->
+        <div class="bg-slate-900 border border-slate-800 rounded-xl p-3">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-[11px] font-mono text-slate-400">UBICACIÓN EN PANEL <span id="modal-grid-title" class="text-white font-bold">49VU</span></span>
+            <span class="text-[11px] text-amber-400 flex items-center gap-1.5 font-medium">
+              <span class="w-2.5 h-2.5 rounded-full bg-amber-400 inline-block"></span> Posición Exacta
+            </span>
+          </div>
+          <div id="modal-mini-grid" class="overflow-x-auto max-h-52 pb-1">
+            <!-- Cuadrícula renderizada dinámicamente -->
+          </div>
+        </div>
+
+        <div class="flex flex-col sm:flex-row items-center justify-between gap-2.5 pt-1">
+          <button onclick="openInPanelExplorer()" class="w-full sm:w-auto px-4 py-2.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-semibold text-xs transition flex items-center justify-center gap-2">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7"/></svg>
+            Abrir en Mapa Completo del Avión
+          </button>
+          <button onclick="closeModal()" class="w-full sm:w-auto px-4 py-2.5 rounded-xl bg-slate-200 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 font-semibold text-xs transition">
+            Cerrar
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- BASE DE DATOS EXHAUSTIVA Y LÓGICA DE ORDENAMIENTO         -->
+  <!-- ========================================================= -->
+  <script>
+    // Orden estricto de paneles VU
+    const PANEL_ORDER = [
+      '49VU',
+      '105VU',
+      '106VU',
+      '121VU',
+      '122VU',
+      '123VU',
+      '124VU',
+      '125VU',
+      '2000VU',
+      '2001VU'
+    ];
+
+    const PANEL_META = {
+      '49VU': {
+        name: '49VU',
+        zoneTitle: 'COCKPIT OVERHEAD PANEL',
+        description: 'Panel superior de la cabina de mando (Overhead). Contiene los CB esenciales de motores, combustible, controles de vuelo, ADIRS, comunicaciones, oxígeno y luces.',
+        svgId: 'svg-zone-49VU',
+        btnId: 'btn-zone-49VU'
+      },
+      '105VU': {
+        name: '105VU',
+        zoneTitle: 'RH AVIONICS COMPARTMENT',
+        description: 'Compartimiento de aviónica derecho (bajo piso de cabina). Contiene baterías (BCL1/2), Hot Buses 701PP/702PP, Static Inverter, ADIRU1 28VDC y ELAC/SEC Standby.',
+        svgId: 'svg-zone-105VU',
+        btnId: 'btn-zone-105VU'
+      },
+      '106VU': {
+        name: '106VU',
+        zoneTitle: 'LH AVIONICS COMPARTMENT',
+        description: 'Compartimiento de aviónica izquierdo. Contiene contactores AC ESS BUS, ESS TR, Emergency Generator Ref y monitoreo de barras DC 1 & 2.',
+        svgId: 'svg-zone-106VU',
+        btnId: 'btn-zone-106VU'
+      },
+      '121VU': {
+        name: '121VU',
+        zoneTitle: 'COCKPIT REAR PANEL (120VU — Sección Superior/Izq)',
+        description: 'Panel trasero en cabina de mando. Incluye Auto Flight 2, CIDS Norm/Bat, VHF 2/3, ADIRS 2/3, EIS, Landing Gear, Fire Protection y Engine B.',
+        svgId: 'svg-zone-121VU',
+        btnId: 'btn-zone-121VU'
+      },
+      '122VU': {
+        name: '122VU',
+        zoneTitle: 'COCKPIT REAR PANEL (120VU — Sección Inferior/Der)',
+        description: 'Panel trasero en cabina de mando. Incluye generación eléctrica (GCU 1/2, GPCU, APU GCU, Galley), Aire Acondicionado, Anti-Ice y Luces Exteriores.',
+        svgId: 'svg-zone-121VU',
+        btnId: 'btn-zone-121VU'
+      },
+      '123VU': {
+        name: '123VU',
+        zoneTitle: 'COCKPIT REAR PANEL (Subpanel 123VU)',
+        description: 'Subpanel trasero en cabina de mando: barras principales AC (101XP/202XP/214XP), TR1/TR2, Galley Feeders, Bombas Hidráulicas Eléctricas y Avionics Vent Fans.',
+        svgId: 'svg-zone-121VU',
+        btnId: 'btn-zone-121VU'
+      },
+      '124VU': {
+        name: '124VU',
+        zoneTitle: 'COCKPIT REAR PANEL (Subpanel 124VU)',
+        description: 'Subpanel trasero en cabina de mando: Barras DC 202PP/204PP/206PP/208PP/210PP/212PP/601PP/602PP y TR2 Contactor Supply.',
+        svgId: 'svg-zone-121VU',
+        btnId: 'btn-zone-121VU'
+      },
+      '125VU': {
+        name: '125VU',
+        zoneTitle: 'COCKPIT REAR PANEL (Subpanel 125VU)',
+        description: 'Subpanel trasero en cabina de mando: BAT BUS 301PP, barras 101PP/103PP y TR1 Contactor Supply.',
+        svgId: 'svg-zone-121VU',
+        btnId: 'btn-zone-121VU'
+      },
+      '2000VU': {
+        name: '2000VU',
+        zoneTitle: 'CABIN FWD GALLEY',
+        description: 'Panel de cabina delantera (Galley FWD). Controla entretenimiento (IFE/PES), música, video, luces de lectura y cabina, calentadores de agua y puertas FWD.',
+        svgId: 'svg-zone-2000VU',
+        btnId: 'btn-zone-2000VU'
+      },
+      '2001VU': {
+        name: '2001VU',
+        zoneTitle: 'CABIN AFT GALLEY',
+        description: 'Panel de cabina trasera (Galley AFT). Controla unidades DEU de CIDS (Mid/Aft), Vacuum Toilet System, agua caliente trasera, tomas médicas y luces AFT.',
+        svgId: 'svg-zone-2001VU',
+        btnId: 'btn-zone-2001VU'
+      }
+    };
+
+    // =========================================================================
+    // BASE DE DATOS COMPLETA Y EXHAUSTIVA (TODOS LOS CAPÍTULOS ATA 21 A 70)
+    // =========================================================================
+    const RAW_CB_DATA = [
+      // -------------------- ATA 21: AIR CONDITIONING --------------------
+      { panel: '49VU', loc: 'C07', fin: '31HN', desc: 'AIR COND/AFT CARGO/VENT/CTL & MONG', ata: '21' },
+      { panel: '49VU', loc: 'C07', fin: '31HN', desc: 'AIR COND/AFT CARGO VENT & HTG/CTL &/MONG', ata: '21' },
+      { panel: '49VU', loc: 'D05', fin: '5HQ', desc: 'AIR COND/AVNCS VENT/CTL', ata: '21' },
+      { panel: '49VU', loc: 'D06', fin: '6HQ', desc: 'AIR COND/AVNCS VENT/CTL', ata: '21' },
+      { panel: '49VU', loc: 'D07', fin: '1HB', desc: 'AIR COND/FLOW/CTL &/IND1', ata: '21' },
+      { panel: '49VU', loc: 'D07', fin: '58HH', desc: 'AIR COND/TEMP/CTL/IND', ata: '21' },
+      { panel: '49VU', loc: 'D08', fin: '52HH', desc: 'AIR COND/TEMP CTL/SYS 1 CHAN B/28VDC', ata: '21' },
+      { panel: '49VU', loc: 'D09', fin: '1HL', desc: 'AIR COND/CAB/PRESS/CTL1', ata: '21' },
+      { panel: '49VU', loc: 'D10', fin: '1HZ', desc: 'AIR COND/RAM/AIR/INLET', ata: '21' },
+
+      { panel: '122VU', loc: 'S22', fin: '30HN', desc: 'AIR COND/AFT CARGO VENT/FAN', ata: '21' },
+      { panel: '122VU', loc: 'U19', fin: '6HU', desc: 'AIR COND/LAV/GALLEY VENT CTL/EXTRACT FAN/SPLY', ata: '21' },
+      { panel: '122VU', loc: 'U21', fin: '5HU', desc: 'AIR COND/LAV/GALLEY VENT CTL/EXTRACT FAN/CTL', ata: '21' },
+      { panel: '122VU', loc: 'V17', fin: '1HK', desc: 'AIR COND/ZONE TEMP CTL/115VAC/SYS1', ata: '21' },
+      { panel: '122VU', loc: 'V18', fin: '2HK', desc: 'AIR COND/ZONE TEMP CTL/115VAC/SYS2', ata: '21' },
+      { panel: '122VU', loc: 'V19', fin: '3HK', desc: 'AIR COND/ZONE TEMP CTL/28VDC/SYS1', ata: '21' },
+      { panel: '122VU', loc: 'V20', fin: '4HK', desc: 'AIR COND/ZONE TEMP CTL/28VDC/SYS2', ata: '21' },
+      { panel: '122VU', loc: 'V21', fin: '2HB', desc: 'AIR COND/FLOW/CTL AND IND/2', ata: '21' },
+      { panel: '122VU', loc: 'V22', fin: '3HB', desc: 'AIR COND/FLOW/MIXER/FLAP', ata: '21' },
+      { panel: '122VU', loc: 'W18', fin: '3HG', desc: 'AIR COND/RECIRC FAN/R/SPLY', ata: '21' },
+      { panel: '122VU', loc: 'W20', fin: '11HG', desc: 'AIR COND/RECIRC FAN/R/CTL', ata: '21' },
+      { panel: '122VU', loc: 'W21', fin: '23HH', desc: 'AIR COND/PACK TEMP/CTL SYS1/2/28VDC', ata: '21' },
+      { panel: '122VU', loc: 'W21', fin: '55HH', desc: 'AIR COND/TEMP CTL SYS 2/CHAN A/28VDC', ata: '21' },
+      { panel: '122VU', loc: 'W22', fin: '21HH', desc: 'AIR COND/PACK TEMP/CTL SYS1/2/115VAC', ata: '21' },
+      { panel: '122VU', loc: 'W22', fin: '53HH', desc: 'AIR COND/TEMP CTL SYS 2/CHAN A/115VAC', ata: '21' },
+      { panel: '122VU', loc: 'X18', fin: '1HG', desc: 'AIR COND/RECIRC FAN/L/SPLY', ata: '21' },
+      { panel: '122VU', loc: 'X20', fin: '2HG', desc: 'AIR COND/RECIRC FAN/L/CTL', ata: '21' },
+      { panel: '122VU', loc: 'X21', fin: '3HH', desc: 'AIR COND/PACK TEMP/CTL SYS1/1/28VDC', ata: '21' },
+      { panel: '122VU', loc: 'X21', fin: '51HH', desc: 'AIR COND/TEMP CTL SYS 1/CHAN A/28VDC', ata: '21' },
+      { panel: '122VU', loc: 'X22', fin: '1HH', desc: 'AIR COND/PACK TEMP/CTL SYS1/1/115VAC', ata: '21' },
+      { panel: '122VU', loc: 'X22', fin: '49HH', desc: 'AIR COND/TEMP CTL SYS 1/CHAN A/115VAC', ata: '21' },
+      { panel: '122VU', loc: 'X23', fin: '4HL', desc: 'RPCU', ata: '21' },
+      { panel: '122VU', loc: 'Y17', fin: '3HQ', desc: 'AIR COND/AVNCS/VENT/MONG', ata: '21' },
+      { panel: '122VU', loc: 'Y18', fin: '2HH', desc: 'AIR COND/PACK TEMP CTL SYS2/1/115VAC', ata: '21' },
+      { panel: '122VU', loc: 'Y18', fin: '50HH', desc: 'AIR COND/TEMP CTL SYS 1/CHAN B/115VAC', ata: '21' },
+      { panel: '122VU', loc: 'Y19', fin: '4HH', desc: 'AIR COND/PACK TEMP CTL SYS2/1/28VDC', ata: '21' },
+      { panel: '122VU', loc: 'Y20', fin: '22HH', desc: 'AIR COND/PACK TEMP CTL SYS2/2/115VAC', ata: '21' },
+      { panel: '122VU', loc: 'Y20', fin: '54HH', desc: 'AIR COND/TEMP CTL SYS 2/CHAN B/115VAC', ata: '21' },
+      { panel: '122VU', loc: 'Y21', fin: '24HH', desc: 'AIR COND/PACK TEMP CTL SYS2/2/28VDC', ata: '21' },
+      { panel: '122VU', loc: 'Y21', fin: '56HH', desc: 'AIR COND/TEMP CTL SYS 2/CHAN B/28VDC', ata: '21' },
+      { panel: '122VU', loc: 'Y22', fin: '2HL', desc: 'AIR COND/CAB PRESS/CTL/2', ata: '21' },
+      { panel: '122VU', loc: 'Y23', fin: '3HL', desc: 'AIR COND/CAB PRESS/CTL/MAN', ata: '21' },
+
+      { panel: '123VU', loc: 'AC04', fin: '2HQ', desc: 'AVNCS VENT/EXTC/FAN', ata: '21' },
+      { panel: '123VU', loc: 'AD10', fin: '1HQ', desc: 'AVNCS VENT/BLOWER/FAN', ata: '21' },
+      { panel: '123VU', loc: 'N/A', fin: 'N/A', desc: 'AVNCS VENT/EXTC/FAN', ata: '21' },
+
+      // -------------------- ATA 22: AUTOFLIGHT --------------------
+      { panel: '49VU', loc: 'B01', fin: '11CA1', desc: 'AUTO FLT/MCDU/1', ata: '22' },
+      { panel: '49VU', loc: 'B02', fin: '10CA1', desc: 'AUTO FLT/FMGC/1', ata: '22' },
+      { panel: '49VU', loc: 'B03', fin: '14CC1', desc: 'AUTO FLT/FAC1/26VAC', ata: '22' },
+      { panel: '49VU', loc: 'B04', fin: '5CC1', desc: 'AUTO FLT/FAC1/28VDC', ata: '22' },
+      { panel: '49VU', loc: 'B05', fin: '9CA1', desc: 'AUTO FLT/FCU/1', ata: '22' },
+
+      { panel: '121VU', loc: 'M17', fin: '10CA2', desc: 'AUTO FLT/FMGC/2', ata: '22' },
+      { panel: '121VU', loc: 'M18', fin: '14CC2', desc: 'AUTO FLT/FAC2/26VAC', ata: '22' },
+      { panel: '121VU', loc: 'M19', fin: '5CC2', desc: 'AUTO FLT/FAC2/28VDC', ata: '22' },
+      { panel: '121VU', loc: 'M20', fin: '15CC', desc: 'AUTO FLT/RUDDER/TRIM/IND', ata: '22' },
+      { panel: '121VU', loc: 'M21', fin: '9CA2', desc: 'AUTO FLT/FCU/2', ata: '22' },
+      { panel: '121VU', loc: 'N16', fin: '13CA', desc: 'AUTO FLT/STICK/LOCK', ata: '22' },
+      { panel: '121VU', loc: 'N17', fin: '14CA', desc: 'AUTO FLT/RUDDER/ARTF/FEEL', ata: '22' },
+      { panel: '121VU', loc: 'N20', fin: '11CA2', desc: 'AUTO FLT/MCDU/2', ata: '22' },
+      { panel: '121VU', loc: 'N21', fin: '11CA3', desc: 'AUTO FLT/MCDU/3', ata: '22' },
+
+      // -------------------- ATA 23: COMMUNICATIONS --------------------
+      { panel: '49VU', loc: 'E13', fin: '4RK', desc: 'COM/CVR/CTL', ata: '23' },
+      { panel: '49VU', loc: 'E14', fin: '2RK', desc: 'COM/CVR/SPLY', ata: '23' },
+      { panel: '49VU', loc: 'G01', fin: '150RH', desc: 'COM/CIDS/DIR ESS/1', ata: '23' },
+      { panel: '49VU', loc: 'G02', fin: '157RH', desc: 'COM DIR ESS/2', ata: '23' },
+      { panel: '49VU', loc: 'G02', fin: '150RH', desc: 'COM/CIDS/DIR 1 AND 2/ESS', ata: '23' },
+      { panel: '49VU', loc: 'G02', fin: '157RH', desc: 'COM/CIDS/DIR ESS/2', ata: '23' },
+      { panel: '49VU', loc: 'G03', fin: '153RH', desc: 'COM/CIDS/DEU B/ESS', ata: '23' },
+      { panel: '49VU', loc: 'G04', fin: '154RH', desc: 'COM/CIDS/DEU A ESS/LINE 1', ata: '23' },
+      { panel: '49VU', loc: 'G04', fin: '195RH', desc: 'COM/CIDS/DEU A ESS/MID L', ata: '23' },
+      { panel: '49VU', loc: 'G05', fin: '155RH', desc: 'COM/CIDS/DEU A ESS/LINE 2', ata: '23' },
+      { panel: '49VU', loc: 'G05', fin: '196RH', desc: 'COM/CIDS/DEU A ESS/MID R', ata: '23' },
+      { panel: '49VU', loc: 'G06', fin: '4RN', desc: 'COM/AUDIO/ACP/CAPT', ata: '23' },
+      { panel: '49VU', loc: 'G06', fin: '4RN', desc: 'ACP CAPT SELCAL INT 1 AUDIO AVNCS', ata: '23' },
+      { panel: '49VU', loc: 'G07', fin: '5RN', desc: 'COM/AUDIO/ACP/F/O', ata: '23' },
+      { panel: '49VU', loc: 'G07', fin: '5RN', desc: 'ACP F/O BITE INT 2 AUDIO 3/5 OCCPNT', ata: '23' },
+      { panel: '49VU', loc: 'G08', fin: '9RN', desc: 'COM/AUDIO/FLT/INTPH', ata: '23' },
+      { panel: '49VU', loc: 'G08', fin: '9RN', desc: 'INT 1+2', ata: '23' },
+      { panel: '49VU', loc: 'G09', fin: '2RC1', desc: 'COM/VHF/1', ata: '23' },
+      { panel: '49VU', loc: 'G10', fin: '2RG1', desc: 'COM/RMP/1', ata: '23' },
+      { panel: '49VU', loc: 'H01', fin: '171RH', desc: 'COM/CIDS/FLT ATTND PNL/ESS', ata: '23' },
+      { panel: '49VU', loc: 'HA09', fin: '159RH', desc: 'COM/CIDS/DEU A ESS/FWD L', ata: '23' },
+      { panel: '49VU', loc: 'HA10', fin: '158RH', desc: 'COM/CIDS/DEU A ESS/FWD R', ata: '23' },
+      { panel: '49VU', loc: 'HA11', fin: '179RH', desc: 'COM/CIDS/DEU A ESS/AFT L', ata: '23' },
+      { panel: '49VU', loc: 'HA12', fin: '172RH', desc: 'COM/CIDS/DEU A ESS/AFT R', ata: '23' },
+      { panel: '49VU', loc: 'HA14', fin: '1RE1', desc: 'COM HF1', ata: '23' },
+
+      { panel: '121VU', loc: 'K03', fin: '14WW', desc: 'AUDIO MIXING', ata: '23' },
+      { panel: '121VU', loc: 'L02', fin: '2RG2', desc: 'COM NAV/RMP/2', ata: '23' },
+      { panel: '121VU', loc: 'L03', fin: '2RG3', desc: 'COM NAV/RMP/3', ata: '23' },
+      { panel: '121VU', loc: 'L04', fin: '2RC2', desc: 'COM NAV/VHF/2', ata: '23' },
+      { panel: '121VU', loc: 'L05', fin: '2RC3', desc: 'COM NAV/VHF/3', ata: '23' },
+      { panel: '121VU', loc: 'L06', fin: '2RB', desc: 'COM NAV/ACARS/MU', ata: '23' },
+      { panel: '121VU', loc: 'L13', fin: '1RE2', desc: 'COM NAV/HF2', ata: '23' },
+      { panel: '121VU', loc: 'M02', fin: '6RN', desc: 'COM NAV/ACP/THIRD/OCCPNT', ata: '23' },
+      { panel: '121VU', loc: 'M04', fin: '8RN', desc: 'COM NAV/SELCAL', ata: '23' },
+      { panel: '121VU', loc: 'M05', fin: '151RH', desc: 'COM NAV/CIDS/DIR 1 AND 2/NORM', ata: '23' },
+      { panel: '121VU', loc: 'M05', fin: '151RH', desc: 'COM NAV/CIDS/DIR NORM/1', ata: '23' },
+      { panel: '121VU', loc: 'M06', fin: '151RH', desc: 'COM NAV/CIDS/DIR NORM/1', ata: '23' },
+      { panel: '121VU', loc: 'M06', fin: '161RH', desc: 'COM NAV/CIDS/PROG AND TST PNL', ata: '23' },
+      { panel: '121VU', loc: 'M06', fin: '156RH', desc: 'COM NAV/CIDS/DIR NORM/2', ata: '23' },
+      { panel: '121VU', loc: 'M07', fin: '156RH', desc: 'COM NAV/CIDS/DIR NORM/2', ata: '23' },
+      { panel: '121VU', loc: 'M07', fin: '162RH', desc: 'COM NAV/CIDS/DEU B/NORM', ata: '23' },
+      { panel: '121VU', loc: 'M08', fin: '161RH', desc: 'COM NAV/CIDS/PROG &/TST PNL', ata: '23' },
+      { panel: '121VU', loc: 'M08', fin: '163RH', desc: 'COM NAV/CIDS/DEU A NORM/L FWD', ata: '23' },
+      { panel: '121VU', loc: 'M08', fin: '162RH', desc: 'COM NAV/CIDS/DEU B/NORM', ata: '23' },
+      { panel: '121VU', loc: 'M09', fin: '162RH', desc: 'COM NAV/CIDS/DEU B/NORM', ata: '23' },
+      { panel: '121VU', loc: 'M09', fin: '193RH', desc: 'COM/CIDS/DEU B/NORM FWD', ata: '23' },
+      { panel: '121VU', loc: 'M09', fin: '164RH', desc: 'COM NAV/CIDS/DEU A NORM/R FWD', ata: '23' },
+      { panel: '121VU', loc: 'M09', fin: '163RH', desc: 'COM NAV/CIDS/DEU A NORM/L FWD', ata: '23' },
+      { panel: '121VU', loc: 'M10', fin: '163RH', desc: 'COM NAV/CIDS/DEU A NORM/L FWD', ata: '23' },
+      { panel: '121VU', loc: 'M10', fin: '165RH', desc: 'COM NAV/CIDS/DEU A NORM/L MID', ata: '23' },
+      { panel: '121VU', loc: 'M10', fin: '164RH', desc: 'COM NAV/CIDS/DEU A NORM/R FWD', ata: '23' },
+      { panel: '121VU', loc: 'M11', fin: '164RH', desc: 'COM NAV/CIDS/DEU A NORM/R FWD', ata: '23' },
+      { panel: '121VU', loc: 'M11', fin: '166RH', desc: 'COM NAV/CIDS/DEU A NORM/R MID', ata: '23' },
+      { panel: '121VU', loc: 'M11', fin: '167RH', desc: 'COM NAV/CIDS/DEU A NORM/L AFT', ata: '23' },
+      { panel: '121VU', loc: 'M12', fin: '165RH', desc: 'COM NAV/CIDS/DEU A NORM/L MID', ata: '23' },
+      { panel: '121VU', loc: 'M12', fin: '167RH', desc: 'COM NAV/CIDS/DEU A NORM/L AFT', ata: '23' },
+      { panel: '121VU', loc: 'M12', fin: '168RH', desc: 'COM NAV/CIDS/DEU A NORM/R AFT', ata: '23' },
+      { panel: '121VU', loc: 'M13', fin: '166RH', desc: 'COM NAV/CIDS/DEU A NORM/R MID', ata: '23' },
+      { panel: '121VU', loc: 'M13', fin: '168RH', desc: 'COM NAV/CIDS/DEU A NORM/R AFT', ata: '23' },
+      { panel: '121VU', loc: 'M14', fin: '170RH', desc: 'COM NAV/CIDS/FWD ATTND/PNL', ata: '23' },
+      { panel: '121VU', loc: 'N11', fin: '140RH', desc: 'COM/CIDS/DIR 1 AND 2/BAT', ata: '23' },
+      { panel: '121VU', loc: 'N12', fin: '143RH', desc: 'COM/CIDS/DEU B/BAT', ata: '23' },
+      { panel: '121VU', loc: 'N13', fin: '144RH', desc: 'COM/CIDS/DEU A BAT/LINE 1', ata: '23' },
+      { panel: '121VU', loc: 'N14', fin: '145RH', desc: 'COM/CIDS/DEU A BAT/LINE 2', ata: '23' },
+      { panel: '121VU', loc: 'P09', fin: '2WC', desc: 'EIS/HORN/SPLY', ata: '23' },
+      { panel: '121VU', loc: 'P12', fin: '148RH', desc: 'COM/CIDS/BAT/CTL', ata: '23' },
+      { panel: '121VU', loc: 'P13', fin: '147RH', desc: 'COM/CIDS/DIR 1/BAT', ata: '23' },
+      { panel: '121VU', loc: 'P14', fin: '146RH', desc: 'COM/CIDS/DIR 2/BAT', ata: '23' },
+      { panel: '121VU', loc: 'Q14', fin: '170RH', desc: 'COM NAV/CIDS/FWD ATTND/PNL', ata: '23' },
+      { panel: '121VU', loc: 'Q14', fin: '170RH', desc: 'COM/FAP1/NORM', ata: '23' },
+
+      { panel: '122VU', loc: 'T16', fin: '15RA', desc: 'DOORS/CKPT/VIDEO/SPLY', ata: '23' },
+
+      { panel: '2000VU', loc: 'C01', fin: '21MH', desc: 'PES VIDEO - CTL', ata: '23' },
+      { panel: '2000VU', loc: 'C01', fin: '20MH', desc: 'PES-VIDEO-CONTROL-MAIN', ata: '23' },
+      { panel: '2000VU', loc: 'C01', fin: '20MH', desc: 'PES VIDEO VCC', ata: '23' },
+      { panel: '2000VU', loc: 'C01', fin: '20MH', desc: 'PES-VIDEO-VCC CTL', ata: '23' },
+      { panel: '2000VU', loc: 'C01', fin: '20MH', desc: 'IFE-IFE CENTER-DC-VCC', ata: '23' },
+      { panel: '2000VU', loc: 'C02', fin: '22MH', desc: 'PES-VIDEO-CABIN FWD-LH', ata: '23' },
+      { panel: '2000VU', loc: 'C02', fin: '21MH', desc: 'PES-VIDEO-CONTROL-VCC', ata: '23' },
+      { panel: '2000VU', loc: 'C02', fin: '21MH', desc: 'IFE-IFE CENTER-AC-VCC', ata: '23' },
+      { panel: '2000VU', loc: 'C03', fin: '24MH', desc: 'PES VIDEO FWD - RH', ata: '23' },
+      { panel: '2000VU', loc: 'C03', fin: '22MH', desc: 'PES-VIDEO-CABIN FWD LH', ata: '23' },
+      { panel: '2000VU', loc: 'C03', fin: '21MK', desc: 'IFE-IFE CENTER-DC-IFEC', ata: '23' },
+      { panel: '2000VU', loc: 'C04', fin: '23MH', desc: 'PES-VIDEO-CABIN AFT-LH', ata: '23' },
+      { panel: '2000VU', loc: 'C04', fin: '24MH', desc: 'PES-VIDEO-CABIN-FWD-RH', ata: '23' },
+      { panel: '2000VU', loc: 'C04', fin: '22MK', desc: 'IFE-IFE CENTER-AC-IFEC', ata: '23' },
+      { panel: '2000VU', loc: 'C05', fin: '25MH', desc: 'PES VIDEO AFT - RH', ata: '23' },
+      { panel: '2000VU', loc: 'C05', fin: '23MH', desc: 'PES-VIDEO-CABIN AFT-LH', ata: '23' },
+      { panel: '2000VU', loc: 'C05', fin: '24MH', desc: 'PES-VIDEO-CABIN FWD-RH', ata: '23' },
+      { panel: '2000VU', loc: 'C05', fin: '23MK', desc: 'IFE-CABIN-ADB1', ata: '23' },
+      { panel: '2000VU', loc: 'C06', fin: '28MH', desc: 'PES-VIDEO-INDICATOR', ata: '23' },
+      { panel: '2000VU', loc: 'C06', fin: '25MH', desc: 'PES-VIDEO-CABIN-AFT-RH', ata: '23' },
+      { panel: '2000VU', loc: 'C06', fin: '24MK', desc: 'IFE-CABIN-ADB2', ata: '23' },
+      { panel: '2000VU', loc: 'C07', fin: '189MH', desc: 'PES-PFIS', ata: '23' },
+      { panel: '2000VU', loc: 'C07', fin: '20MK', desc: 'IFE/SEAT-POWER-PAX SYS', ata: '23' },
+      { panel: '2000VU', loc: 'C08', fin: '189MH', desc: 'PES-PVIS', ata: '23' },
+      { panel: '2000VU', loc: 'C08', fin: '1RR', desc: 'PES-AM-RADIO', ata: '23' },
+      { panel: '2000VU', loc: 'C08', fin: '188MH', desc: 'PES-PFIS-AC', ata: '23' },
+      { panel: '2000VU', loc: 'D01', fin: '21MK', desc: 'PES MUSIC CTL', ata: '23' },
+      { panel: '2000VU', loc: 'D01', fin: '22MH', desc: 'IFE-CABIN-TU-L/H', ata: '23' },
+      { panel: '2000VU', loc: 'D02', fin: '23MK', desc: 'PES MUSIC-CABIN FWD-LH', ata: '23' },
+      { panel: '2000VU', loc: 'D02', fin: '24MH', desc: 'IFE-CABIN-TU-R/H', ata: '23' },
+      { panel: '2000VU', loc: 'D03', fin: '24MK', desc: 'PES MUSIC-CABIN FWD-RH', ata: '23' },
+      { panel: '2000VU', loc: 'D03', fin: '23MH', desc: 'IFE-CABIN-AF L/H', ata: '23' },
+      { panel: '2000VU', loc: 'D04', fin: '22MK', desc: 'PES MUSIC-CABIN AFT-LH', ata: '23' },
+      { panel: '2000VU', loc: 'D04', fin: '25MH', desc: 'IFE-CABIN-AF-R/H', ata: '23' },
+      { panel: '2000VU', loc: 'D05', fin: '25MK', desc: 'PES MUSIC-CABIN AFT-RH', ata: '23' },
+      { panel: '2000VU', loc: 'D06', fin: '37MH', desc: 'IFE-VCC-SMOKE', ata: '23' },
+      { panel: '2000VU', loc: 'D08', fin: '1RD', desc: 'PES-TELEPHONE', ata: '23' },
+      { panel: '2000VU', loc: 'E01', fin: '2RX', desc: 'PRAM', ata: '23' },
+
+      { panel: '2001VU', loc: 'A02', fin: '45MG', desc: 'VACU TOIL SYS-LAV PWR', ata: '23' },
+      { panel: '2001VU', loc: 'A04', fin: '34MG', desc: 'VACU TOIL SYS-LAV PWR', ata: '23' },
+      { panel: '2001VU', loc: 'C04', fin: '197RH', desc: 'CIDS-DEU A NORM-MID-LH', ata: '23' },
+      { panel: '2001VU', loc: 'C05', fin: '175RH', desc: 'CIDS/DEU A NORM MID 2 LH', ata: '23' },
+      { panel: '2001VU', loc: 'C05', fin: '198RH', desc: 'CIDS-DEU A NORM-MID-RH', ata: '23' },
+      { panel: '2001VU', loc: 'C06', fin: '176RH', desc: 'CIDS/DEU A NORM MID 2 RH', ata: '23' },
+      { panel: '2001VU', loc: 'C06', fin: '173RH', desc: 'CIDS-DEU A NORM-AFT-LH', ata: '23' },
+      { panel: '2001VU', loc: 'C07', fin: '173RH', desc: 'CIDS/DEU A NORM AFT LH', ata: '23' },
+      { panel: '2001VU', loc: 'C07', fin: '174RH', desc: 'CIDS-DEU A NORM-AFT-RH', ata: '23' },
+      { panel: '2001VU', loc: 'C08', fin: '174RH', desc: 'CIDS/DEU A NORM AFT RH', ata: '23' },
+      { panel: '2001VU', loc: 'C08', fin: '194RH', desc: 'CIDS-DEU B-NORM-AFT', ata: '23' },
+
+      // -------------------- ATA 24: ELECTRICAL --------------------
+      { panel: '49VU', loc: 'H10', fin: '13XG', desc: 'ELEC/LT/CTL', ata: '24' },
+      { panel: '49VU', loc: 'H11', fin: '6XH', desc: 'ELEC/AC BUS/8XP/MONG', ata: '24' },
+
+      { panel: '105VU', loc: 'C01', fin: '7XE', desc: 'ELEC/CSM/G/EV AUTO/SPLY', ata: '24' },
+      { panel: '105VU', loc: 'D01', fin: '5PB1', desc: 'ELEC/HOT BUS/701PP SPLY', ata: '24' },
+      { panel: '105VU', loc: 'D02', fin: '5PB2', desc: 'ELEC/HOT BUS/702PP SPLY', ata: '24' },
+      { panel: '105VU', loc: 'E01', fin: '12PB1', desc: 'ELEC/HOT BUS/701PP SPLY', ata: '24' },
+      { panel: '105VU', loc: 'E02', fin: '12PB2', desc: 'ELEC/HOT BUS/702PP SPLY', ata: '24' },
+      { panel: '105VU', loc: 'F01', fin: '9PB1', desc: 'ELEC/BAT REF/BCL1', ata: '24' },
+      { panel: '105VU', loc: 'F02', fin: '9PB2', desc: 'ELEC/BAT REF/BCL2', ata: '24' },
+      { panel: '105VU', loc: 'G01', fin: '8PB1', desc: 'ELEC/BAT BUS/REF/BCL1', ata: '24' },
+      { panel: '105VU', loc: 'G02', fin: '14XB', desc: 'ELEC/STAT INV/CNTOR/CTL', ata: '24' },
+      { panel: '105VU', loc: 'H02', fin: '12XB', desc: 'ELEC/STAT INV/BUS 901XP/SPLY', ata: '24' },
+      { panel: '105VU', loc: 'J02', fin: '8PB2', desc: 'ELEC/BAT BUS/REF/BCL2', ata: '24' },
+
+      { panel: '106VU', loc: 'B03', fin: '4XC', desc: 'AC ESS/BUS NORM/CNTOR/CTL', ata: '24' },
+      { panel: '106VU', loc: 'B04', fin: '6XE', desc: 'CSM/G/EV/MAN/SPLY', ata: '24' },
+      { panel: '106VU', loc: 'B06', fin: '4XH', desc: '26VAC/ESS BUS/SPLY', ata: '24' },
+      { panel: '106VU', loc: 'B07', fin: '5XE', desc: 'AC ESS BUS/EMER/CNTOR/CTL', ata: '24' },
+      { panel: '106VU', loc: 'B08', fin: '5XC', desc: 'AC ESS BUS/STBY/CNTOR/CTL', ata: '24' },
+      { panel: '106VU', loc: 'C01', fin: '4PE', desc: 'ESS TR/SPLY', ata: '24' },
+      { panel: '106VU', loc: 'C02', fin: '5PE', desc: 'ESS TR/CNTOR/CTL', ata: '24' },
+      { panel: '106VU', loc: 'C04', fin: '1XH', desc: 'AC/SHED/ESS BUS/CNTOR/CTL', ata: '24' },
+      { panel: '106VU', loc: 'C05', fin: '2XH', desc: 'AC ESS BUS/MONG/SPLY', ata: '24' },
+      { panel: '106VU', loc: 'C06', fin: '10XE', desc: 'AC ESS BUS/EMER/STBY/CNTOR/SPLY', ata: '24' },
+      { panel: '106VU', loc: 'C07', fin: '1PH', desc: 'EMER/SHED/CNTOR/SPLY', ata: '24' },
+      { panel: '106VU', loc: 'C08', fin: '15PC', desc: 'AC ESS/BUS/EMER/CNTOR/SPLY', ata: '24' },
+
+      { panel: '122VU', loc: 'S24', fin: '7XA', desc: 'ELEC/GALLEY/GND/FLT/LOGIC', ata: '24' },
+      { panel: '122VU', loc: 'S25', fin: '8XA', desc: 'ELEC/GALLEY/FAULT/LT CTL', ata: '24' },
+      { panel: '122VU', loc: 'S26', fin: '1XA', desc: 'ELEC/GALLEY/CTL', ata: '24' },
+      { panel: '122VU', loc: 'S27', fin: '2PR', desc: 'ELEC/REFLNG/NORM', ata: '24' },
+      { panel: '122VU', loc: 'S28', fin: '7MC', desc: 'ELEC/GALLEY/CNTOR', ata: '24' },
+      { panel: '122VU', loc: 'T24', fin: '1XT', desc: 'ELEC/IDG1/DISC', ata: '24' },
+      { panel: '122VU', loc: 'T25', fin: '2XT', desc: 'ELEC/IDG2/DISC', ata: '24' },
+      { panel: '122VU', loc: 'T26', fin: '2XU1', desc: 'ELEC/GCU/1', ata: '24' },
+      { panel: '122VU', loc: 'T27', fin: '2XU2', desc: 'ELEC/GCU/2', ata: '24' },
+      { panel: '122VU', loc: 'T28', fin: '5XU', desc: 'ELEC/GEN1/OFF/BTC1 SPLY', ata: '24' },
+      { panel: '122VU', loc: 'T29', fin: '15XU', desc: 'ELEC/GEN2/OFF/BTC1 SPLY', ata: '24' },
+      { panel: '122VU', loc: 'T30', fin: '14XU', desc: 'ELEC/GEN1/OFF/BTC2 SPLY', ata: '24' },
+      { panel: '122VU', loc: 'T31', fin: '8XU', desc: 'ELEC/GEN2/OFF/BTC2 SPLY', ata: '24' },
+      { panel: '122VU', loc: 'U24', fin: '14PC', desc: 'ELEC/CNTOR/DC BUS/TIE 1/FAULT', ata: '24' },
+      { panel: '122VU', loc: 'U25', fin: '26XN', desc: 'ELEC/AC SHED BUS/CNTOR', ata: '24' },
+      { panel: '122VU', loc: 'U26', fin: '9PN', desc: 'ELEC/DC SHED BUS/CNTR', ata: '24' },
+      { panel: '122VU', loc: 'U28', fin: '1PR', desc: 'ELEC/REFLNG/ON/BAT', ata: '24' },
+      { panel: '122VU', loc: 'U29', fin: '4PR', desc: 'ELEC/RFL/SPLY/LOGIC', ata: '24' },
+      { panel: '122VU', loc: 'U30', fin: '5PX', desc: 'ELEC/DC SVCE/BUS/ON TR2', ata: '24' },
+      { panel: '122VU', loc: 'V24', fin: '6XC', desc: 'ESS NTWK AUTO ALTN', ata: '24' },
+      { panel: '122VU', loc: 'V25', fin: '17XN1', desc: 'ELEC/AC/BUS1/CTL', ata: '24' },
+      { panel: '122VU', loc: 'V26', fin: '9XN', desc: 'ELEC/COML/SHED/SYS1', ata: '24' },
+      { panel: '122VU', loc: 'V27', fin: '17XN2', desc: 'ELEC/BUS/2XP/CTL', ata: '24' },
+      { panel: '122VU', loc: 'V28', fin: '8XN', desc: 'ELEC/COML/SHED/SYS2', ata: '24' },
+      { panel: '122VU', loc: 'V29', fin: '3XX', desc: 'ELEC/AC PWR/SVCE/CTL', ata: '24' },
+      { panel: '122VU', loc: 'W24', fin: '17XG', desc: 'ELEC/GAPCU', ata: '24' },
+      { panel: '122VU', loc: 'W25', fin: '9PC', desc: 'ELEC/CNTOR/DC/BUS/TIE1', ata: '24' },
+      { panel: '122VU', loc: 'W26', fin: '3PC', desc: 'ELEC/CNTOR/ESS/DC BUS/TIE', ata: '24' },
+      { panel: '122VU', loc: 'W29', fin: '7PC1', desc: 'ELEC/TR1/FAULT/DC BUS TIE/CONFIG', ata: '24' },
+      { panel: '122VU', loc: 'W30', fin: '7PC2', desc: 'ELEC/TR2/FAULT/DC BUS TIE/CONFIG', ata: '24' },
+      { panel: '122VU', loc: 'W31', fin: '18PC', desc: 'ELEC/DC BUS/TIE2//APU/START', ata: '24' },
+      { panel: '122VU', loc: 'X24', fin: '5PN', desc: 'ELEC/DC/SVCE/BUS', ata: '24' },
+      { panel: '122VU', loc: 'X25', fin: '3PU1', desc: 'ELEC/TR1/MONG', ata: '24' },
+      { panel: '122VU', loc: 'X26', fin: '3PU2', desc: 'ELEC/TR2/MONG', ata: '24' },
+      { panel: '122VU', loc: 'X28', fin: '12XG', desc: 'ELEC/EXT PWR/COCKPIT/AVAIL/LT', ata: '24' },
+      { panel: '122VU', loc: 'X29', fin: '11XG', desc: 'ELEC/EXT PWR/CTL', ata: '24' },
+      { panel: '122VU', loc: 'X30', fin: '6XG', desc: 'ELEC/EXT PWR/LT CLT/NOT IN/USE', ata: '24' },
+      { panel: '122VU', loc: 'X31', fin: '4XG', desc: 'ELEC/EXT PWR/LT CLT/AVAIL', ata: '24' },
+      { panel: '122VU', loc: 'Y07', fin: '2TL', desc: 'AINS/SIU', ata: '24' },
+      { panel: '122VU', loc: 'Y08', fin: '4TL', desc: 'AINS/ANSU', ata: '24' },
+      { panel: '122VU', loc: 'Y24', fin: '7XG', desc: 'ELEC/GPCU', ata: '24' },
+      { panel: '122VU', loc: 'Y25', fin: '6XS', desc: 'ELEC/APU/GCU', ata: '24' },
+      { panel: '122VU', loc: 'Y30', fin: '24XU2', desc: 'GEN2/EGIU2/28VDC', ata: '24' },
+      { panel: '122VU', loc: 'Y31', fin: '26XU2', desc: 'APU GEN/EGIU2/28VDC', ata: '24' },
+      { panel: '122VU', loc: 'Z25', fin: '11XE', desc: 'ELEC/EMER GEN AUTO/1', ata: '24' },
+      { panel: '122VU', loc: 'Z26', fin: '9XE', desc: 'ELEC/EMER GEN AUTO/2', ata: '24' },
+      { panel: '122VU', loc: 'Z30', fin: '24XU1', desc: 'ELEC/GEN1/EGIU1/28VDC', ata: '24' },
+      { panel: '122VU', loc: 'Z31', fin: '26XU1', desc: 'ELEC/EXT PWR/EGIU1/28VDC', ata: '24' },
+
+      { panel: '123VU', loc: 'AA05', fin: '4XX', desc: 'SVCE/BUS 2/214XP SPLY', ata: '24' },
+      { panel: '123VU', loc: 'AA07', fin: '23XG', desc: 'EXT PWR/EGIU1/115VAC', ata: '24' },
+      { panel: '123VU', loc: 'AA08', fin: '23XS', desc: 'APU GEN/EGIU2/115VAC', ata: '24' },
+      { panel: '123VU', loc: 'AB01', fin: '5XN2', desc: 'BUS 2/231XP-A/SPLY', ata: '24' },
+      { panel: '123VU', loc: 'AB02', fin: '3XN2', desc: 'BUS 2/204XP/SPLY', ata: '24' },
+      { panel: '123VU', loc: 'AB04', fin: '2PU2', desc: 'TR2/214XP/SPLY', ata: '24' },
+      { panel: '123VU', loc: 'AB05', fin: '2XX', desc: 'SVCE/BUS 2/212XP SPLY', ata: '24' },
+      { panel: '123VU', loc: 'AB07', fin: '2XG', desc: 'GND/PWR/PROT', ata: '24' },
+      { panel: '123VU', loc: 'AB08', fin: '1XX', desc: 'TR2/SVCE/BUS 2/SPLY', ata: '24' },
+      { panel: '123VU', loc: 'AB10', fin: '2PU1', desc: 'TR1/SPLY', ata: '24' },
+      { panel: '123VU', loc: 'AB11', fin: '3XN1', desc: 'BUS 1/103XP/SPLY', ata: '24' },
+      { panel: '123VU', loc: 'AB12', fin: '5XN1', desc: 'BUS 1/131XP-A/SPLY', ata: '24' },
+      { panel: '123VU', loc: 'AC01', fin: '2XC', desc: 'AC ESS/BUS ON/BUS 2', ata: '24' },
+      { panel: '123VU', loc: 'AC02', fin: '28XN', desc: 'SHED BUS/218XP/220XP SPLY', ata: '24' },
+      { panel: '123VU', loc: 'AC10', fin: '16MC', desc: 'FWD GALLEY/FEEDER F', ata: '24' },
+      { panel: '123VU', loc: 'AC12', fin: '1XC', desc: 'AC ESS/BUS ON/BUS 1', ata: '24' },
+      { panel: '123VU', loc: 'AD02', fin: '1XN2', desc: 'BUS 2/202XP/SPLY', ata: '24' },
+      { panel: '123VU', loc: 'AD03', fin: '10XN', desc: 'BUS 2/212XP/SPLY', ata: '24' },
+      { panel: '123VU', loc: 'AD04', fin: '2MC', desc: 'FWD GALLEY/FEEDER D', ata: '24' },
+      { panel: '123VU', loc: 'AD09', fin: '12MC', desc: 'AFT GALLEY/FEEDER B', ata: '24' },
+      { panel: '123VU', loc: 'AD11', fin: '1XN1', desc: 'BUS 1/101XP/SPLY', ata: '24' },
+      { panel: '123VU', loc: 'AE02', fin: '2MC', desc: 'FWD GALLEY/FEEDER D', ata: '24' },
+      { panel: '123VU', loc: 'AE03', fin: '1MC', desc: 'FWD GALLEY/FEEDER C', ata: '24' },
+      { panel: '123VU', loc: 'AE10', fin: '1MC', desc: 'FWD GALLEY/FEEDER C', ata: '24' },
+      { panel: '123VU', loc: 'AF01', fin: '23XU2', desc: 'GEN2/EGIU2/115VAC', ata: '24' },
+      { panel: '123VU', loc: 'AF02', fin: '7XN2', desc: 'BUS 2/210XP/SPLY', ata: '24' },
+      { panel: '123VU', loc: 'AF04', fin: '3MC', desc: 'AFT GALLEY/FEEDER A', ata: '24' },
+      { panel: '123VU', loc: 'AF09', fin: '14MC', desc: 'AFT GALLEY/FEEDER E', ata: '24' },
+      { panel: '123VU', loc: 'AF11', fin: '7XN1', desc: 'BUS 1/110XP/SPLY', ata: '24' },
+      { panel: '123VU', loc: 'AF12', fin: '23XU1', desc: 'GEN1/EGIU1/115VAC', ata: '24' },
+
+      { panel: '124VU', loc: 'BA01', fin: '11PN', desc: 'SHED BUS 210PP/212PP/SPLY', ata: '24' },
+      { panel: '124VU', loc: 'BB01', fin: '1PX', desc: 'SVCE/601PP/602PP/SPLY', ata: '24' },
+      { panel: '124VU', loc: 'BC01', fin: '4PU2', desc: 'TR2/CNTOR/SPLY', ata: '24' },
+      { panel: '124VU', loc: 'BD01', fin: '7PN', desc: 'DC SVCE/602PP/SPLY', ata: '24' },
+      { panel: '124VU', loc: 'BE01', fin: '6PN', desc: '206PP/208PP/SPLY', ata: '24' },
+      { panel: '124VU', loc: 'BF01', fin: '3PN2', desc: '204PP/SPLY', ata: '24' },
+      { panel: '124VU', loc: 'BG01', fin: '1PN2', desc: '202PP/SPLY', ata: '24' },
+
+      { panel: '125VU', loc: 'CC01', fin: '11PB', desc: 'BAT BUS/301PP/SPLY', ata: '24' },
+      { panel: '125VU', loc: 'CD01', fin: '1PN1', desc: '101PP/SPLY', ata: '24' },
+      { panel: '125VU', loc: 'CE01', fin: '3PN1', desc: '103PP/SPLY', ata: '24' },
+      { panel: '125VU', loc: 'CF01', fin: '4PU1', desc: 'TR1/CNTOR/SPLY', ata: '24' },
+
+      // -------------------- ATA 25: EQUIPMENT & FURNISHINGS --------------------
+      { panel: '121VU', loc: 'K23', fin: '2NA', desc: 'PILOTS OUTLETS/115V 60HZ', ata: '25' },
+      { panel: '121VU', loc: 'K25', fin: '1NA', desc: 'PILOTS OUTLETS/STAT INV', ata: '25' },
+
+      { panel: '122VU', loc: 'U11', fin: '1MS1', desc: 'COCKPIT SEATS/SEAT CTL/CAPT', ata: '25' },
+      { panel: '122VU', loc: 'U14', fin: '1MS2', desc: 'COCKPIT SEATS/SEAT CTL/F/O', ata: '25' },
+
+      { panel: '2000VU', loc: 'A06', fin: '3DS', desc: 'DR AREA HTG PANELS-DR2-CTL', ata: '25' },
+      { panel: '2000VU', loc: 'A08', fin: '1DS', desc: 'DR AREA HTG PANELS-DR2-HTR', ata: '25' },
+      { panel: '2000VU', loc: 'B05', fin: '58HP', desc: 'SEAT POWER-MCU 1', ata: '25' },
+      { panel: '2000VU', loc: 'B08', fin: '59HP', desc: 'SEAT POWER-MCU 2', ata: '25' },
+      { panel: '2000VU', loc: 'E06', fin: '2MY', desc: 'SEMI AUTO CLS FWD', ata: '25' },
+      { panel: '2000VU', loc: 'E08', fin: '3MY', desc: 'SEMI AUTO CLS FWD', ata: '25' },
+      { panel: '2000VU', loc: 'F07', fin: '1DS', desc: 'DR AREA HTG PNLS-FPH-DOOR2', ata: '25' },
+      { panel: '2000VU', loc: 'F08', fin: '3DS', desc: 'DR AREA HTG PNLS-CTL', ata: '25' },
+
+      { panel: '2001VU', loc: 'B01', fin: '1MT', desc: 'LAV SHAVER SOCKET', ata: '25' },
+      { panel: '2001VU', loc: 'B07', fin: '6MF', desc: 'MEDICAL OUTLET-DC', ata: '25' },
+      { panel: '2001VU', loc: 'B08', fin: '7MF', desc: 'MEDICAL OUTLET-AC', ata: '25' },
+      { panel: '2001VU', loc: 'D06', fin: '102MY', desc: 'SEMI AUTO CLS AFT', ata: '25' },
+      { panel: '2001VU', loc: 'D08', fin: '103MY', desc: 'SEMI AUTO CLS AFT', ata: '25' },
+      { panel: '2001VU', loc: 'F03', fin: '13DS', desc: 'DR AREA HTG PNLS-DOOR 3-CTL', ata: '25' },
+      { panel: '2001VU', loc: 'F05', fin: '11DS', desc: 'DOOR AREA HTG PNL-DOOR3-HTR', ata: '25' },
+
+      // -------------------- ATA 26: FIRE PROTECTION --------------------
+      { panel: '49VU', loc: 'A06', fin: '7WD1', desc: 'ENGINE/1/FIRE DET/LOOP A', ata: '26' },
+      { panel: '49VU', loc: 'A07', fin: '8WD2', desc: 'ENGINE/2/FIRE DET/LOOP B', ata: '26' },
+      { panel: '49VU', loc: 'C03', fin: '1WX', desc: 'AIR COND/CARGO/FIRE/EXTIG/BTL1', ata: '26' },
+      { panel: '49VU', loc: 'C04', fin: '8WX', desc: 'AIR COND/CARGO FIRE/EXTIG/BTL2', ata: '26' },
+      { panel: '49VU', loc: 'C05', fin: '15WH', desc: 'AIR COND/CIDS/SDF/DIR1 ESS', ata: '26' },
+      { panel: '49VU', loc: 'C06', fin: '11WQ', desc: 'AIR COND/SDCU/CHAN1', ata: '26' },
+      { panel: '49VU', loc: 'C06', fin: '18WH', desc: 'AIR COND/CIDS/SDF/DIR2 ESS', ata: '26' },
+
+      { panel: '121VU', loc: 'L38', fin: '1WF', desc: 'APU/FIRE/EXTIG/SQUIB/A', ata: '26' },
+      { panel: '121VU', loc: 'L39', fin: '2WF', desc: 'APU/FIRE/EXTIG/SQUIB/B', ata: '26' },
+      { panel: '121VU', loc: 'L40', fin: '30WF', desc: 'APU/AUTO/EXTIG/GND/TEST', ata: '26' },
+      { panel: '121VU', loc: 'L43', fin: '1WG', desc: 'APU/FIRE AND OVHT/DET/LOOP A', ata: '26' },
+      { panel: '121VU', loc: 'L44', fin: '2WG', desc: 'APU/FIRE AND OVHT/DET/LOOP B', ata: '26' },
+      { panel: '121VU', loc: 'M41', fin: '3WF', desc: 'APU/FIRE/LP VALVE/STBY', ata: '26' },
+      { panel: '121VU', loc: 'M42', fin: '4WF', desc: 'APU/FIRE/LP VALVE/NORM', ata: '26' },
+      { panel: '121VU', loc: 'Q38', fin: '8WD1', desc: 'ENGINE/ENG1/FIRE DET/LOOP B', ata: '26' },
+      { panel: '121VU', loc: 'Q39', fin: '7WD2', desc: 'ENGINE/ENG2/FIRE DET/LOOP A', ata: '26' },
+      { panel: '121VU', loc: 'Q41', fin: '1WE2', desc: 'ENGINE/ENG1 AND 2 FIRE EXTIG/BTL2/SQUIB/A', ata: '26' },
+      { panel: '121VU', loc: 'Q42', fin: '2WE2', desc: 'ENGINE/ENG1 AND 2 FIRE EXTIG/BTL2/SQUIB/B', ata: '26' },
+      { panel: '121VU', loc: 'Q43', fin: '1WE1', desc: 'ENGINE/ENG1 AND 2 FIRE EXTIG/BTL1/SQUIB/A', ata: '26' },
+      { panel: '121VU', loc: 'Q44', fin: '2WE1', desc: 'ENGINE/ENG1 AND 2 FIRE EXTIG/BTL1/SQUIB/B', ata: '26' },
+
+      { panel: '122VU', loc: 'T17', fin: '17WH', desc: 'AIR COND/CIDS/SDF/DIR NORM/1', ata: '26' },
+      { panel: '122VU', loc: 'T18', fin: '12WQ', desc: 'AIR COND/SDCU/CHAN2', ata: '26' },
+      { panel: '122VU', loc: 'T18', fin: '14WH', desc: 'AIR COND/CIDS/SDF/DIR NORM/2', ata: '26' },
+      { panel: '122VU', loc: 'T19', fin: '1WX', desc: 'AIR COND/CARGO/FIRE/EXTIG', ata: '26' },
+
+      // -------------------- ATA 27: FLIGHT CONTROLS --------------------
+      { panel: '49VU', loc: 'B06', fin: '5CV', desc: 'FLIGHT CONTROLS/SLT/CTL AND MONG/SYS1', ata: '27' },
+      { panel: '49VU', loc: 'B07', fin: '6CV', desc: 'FLIGHT CONTROLS/FLP/CTL AND MONG/SYS1', ata: '27' },
+      { panel: '49VU', loc: 'B08', fin: '21CE1', desc: 'FLIGHT CONTROLS/SEC1/NORM/SPLY', ata: '27' },
+      { panel: '49VU', loc: 'B09', fin: '19CE2', desc: 'FLIGHT CONTROLS/THS/ACTR/MOT2', ata: '27' },
+      { panel: '49VU', loc: 'B10', fin: '20CE1', desc: 'FLIGHT CONTROLS/FCDC1/SPLY', ata: '27' },
+      { panel: '49VU', loc: 'B11', fin: '15CE1', desc: 'FLIGHT CONTROLS/ELAC1/NORM/SPLY', ata: '27' },
+      { panel: '49VU', loc: 'B12', fin: '1CN', desc: 'FLIGHT CONTROLS/SLT FLP/POS/IND 1', ata: '27' },
+
+      { panel: '105VU', loc: 'A01', fin: '16CE1', desc: 'FLT CTL/ELAC1/STBY SPLY', ata: '27' },
+      { panel: '105VU', loc: 'A02', fin: '16CE2', desc: 'FLIGHT CONTROLS/ELAC2/STBY SPLY', ata: '27' },
+      { panel: '105VU', loc: 'B01', fin: '22CE', desc: 'FLT CTL/SEC1/STBY SPLY', ata: '27' },
+
+      { panel: '121VU', loc: 'P16', fin: '2CN', desc: 'FLIGHT CONTROLS/SLT FLP/POS/IND2', ata: '27' },
+      { panel: '121VU', loc: 'P19', fin: '11CV', desc: 'FLIGHT CONTROLS/WTB/SLT/SYS2', ata: '27' },
+      { panel: '121VU', loc: 'P20', fin: '12CV', desc: 'FLIGHT CONTROLS/WTB/FLP/SYS2', ata: '27' },
+      { panel: '121VU', loc: 'Q16', fin: '19CE1', desc: 'FLIGHT CONTROLS/THS ACTR/MOT1', ata: '27' },
+      { panel: '121VU', loc: 'Q17', fin: '19CE3', desc: 'FLIGHT CONTROLS/THS ACTR/MOT3', ata: '27' },
+      { panel: '121VU', loc: 'Q18', fin: '21CE2', desc: 'FLIGHT CONTROLS/SEC2/SPLY', ata: '27' },
+      { panel: '121VU', loc: 'Q19', fin: '21CE3', desc: 'FLIGHT CONTROLS/SEC3/SPLY', ata: '27' },
+      { panel: '121VU', loc: 'Q20', fin: '20CE2', desc: 'FLIGHT CONTROLS/FCDC2/SPLY', ata: '27' },
+      { panel: '121VU', loc: 'Q21', fin: '8CV', desc: 'FLIGHT CONTROLS/FLP/CTL AND/MONG/SYS2', ata: '27' },
+      { panel: '121VU', loc: 'R16', fin: '75CE', desc: 'RUDDER FTU', ata: '27' },
+      { panel: '121VU', loc: 'R20', fin: '15CE2', desc: 'FLIGHT CONTROLS/ELAC2/NORM/SPLY', ata: '27' },
+      { panel: '121VU', loc: 'R21', fin: '7CV', desc: 'FLIGHT CONTROLS/SLT/CTL/SYS2', ata: '27' },
+
+      { panel: '122VU', loc: 'S06', fin: '9CV', desc: 'FLIGHT CONTROLS/WTB/SLT/SYS1', ata: '27' },
+      { panel: '122VU', loc: 'S07', fin: '10CV', desc: 'FLIGHT CONTROLS/WTB/FLP/SYS1', ata: '27' },
+
+      // -------------------- ATA 28: FUEL SYSTEM --------------------
+      { panel: '49VU', loc: 'A08', fin: '1QG', desc: 'FUEL/LP VALVE/MOT1/ENG1', ata: '28' },
+      { panel: '49VU', loc: 'A09', fin: '2QG', desc: 'FUEL/LP VALVE/MOT1/ENG2', ata: '28' },
+      { panel: '49VU', loc: 'A10', fin: '1QP', desc: 'FUEL/XFR VALVE1/WING/L', ata: '28' },
+      { panel: '49VU', loc: 'A10', fin: '43QJ', desc: 'FUEL/AFT LOW LVL/& OVFL/WING L', ata: '28' },
+      { panel: '49VU', loc: 'A11', fin: '2QP', desc: 'FUEL/XFR VALVE1/WING/R', ata: '28' },
+      { panel: '49VU', loc: 'A11', fin: '44QJ', desc: 'FUEL/AFT LOW LVL/& OVFL/WING R', ata: '28' },
+      { panel: '49VU', loc: 'A12', fin: '2QE', desc: 'FUEL/X FEED/VALVE/MOT1', ata: '28' },
+      { panel: '49VU', loc: 'A13', fin: '1QT', desc: 'FUEL/FQI/CHAN/1', ata: '28' },
+      { panel: '49VU', loc: 'A14', fin: '55QA', desc: 'FUEL/SMOKE/CONFIG/PUMP CTL', ata: '28' },
+      { panel: '49VU', loc: 'B14', fin: '2QC', desc: 'APU/FUEL/BLOW OFF/PUMP', ata: '28' },
+
+      { panel: '121VU', loc: 'K39', fin: '1QC', desc: 'APU/FUEL/BLOW OFF/CTL', ata: '28' },
+      { panel: '121VU', loc: 'L23', fin: '1QU', desc: 'FUEL/RFL/DFL/XFR/DEFUEL/VALVE', ata: '28' },
+      { panel: '121VU', loc: 'L24', fin: '2QU', desc: 'FUEL/RFL/DFL/SPLY', ata: '28' },
+      { panel: '121VU', loc: 'L25', fin: '1QJ', desc: 'FUEL/HI/LVL/SPLY', ata: '28' },
+      { panel: '121VU', loc: 'L26', fin: '8QT', desc: 'FUEL/FQI/CHANNEL/1 AND 2', ata: '28' },
+      { panel: '121VU', loc: 'L28', fin: '34QU', desc: 'ACT2/REFUEL/VLV', ata: '28' },
+      { panel: '121VU', loc: 'L29', fin: '33QU', desc: 'ACT1/REFUEL/VLV', ata: '28' },
+      { panel: '121VU', loc: 'M22', fin: '45QJ', desc: 'FUEL/FWD LOW LVL/WING/L', ata: '28' },
+      { panel: '121VU', loc: 'M22', fin: '3QP', desc: 'FUEL/XFR VALVE2/WING/L', ata: '28' },
+      { panel: '121VU', loc: 'M23', fin: '46QJ', desc: 'FUEL/FWD LOW LVL/WING/R', ata: '28' },
+      { panel: '121VU', loc: 'M23', fin: '4QP', desc: 'FUEL/XFR VALVE2/WING/R', ata: '28' },
+      { panel: '121VU', loc: 'M24', fin: '1QE', desc: 'FUEL/X FEED/VALVE/MOT2', ata: '28' },
+      { panel: '121VU', loc: 'M25', fin: '3QG', desc: 'FUEL/LP VALVE/MOT2/ENG1', ata: '28' },
+      { panel: '121VU', loc: 'M26', fin: '4QG', desc: 'FUEL/LP VALVE/MOT2/ENG2', ata: '28' },
+      { panel: '121VU', loc: 'M27', fin: '2QT', desc: 'FUEL/FQI/CHAN/2', ata: '28' },
+      { panel: '121VU', loc: 'M28', fin: '52QJ', desc: 'ACT LOW LVL L', ata: '28' },
+      { panel: '121VU', loc: 'M29', fin: '51QJ', desc: 'ACT LOW LVL R', ata: '28' },
+      { panel: '121VU', loc: 'M38', fin: '3QC', desc: 'APU/FUEL/PUMP/CTL', ata: '28' },
+      { panel: '121VU', loc: 'M39', fin: '2QF', desc: 'APU/FUEL/LP VALVE/SPLY', ata: '28' },
+      { panel: '121VU', loc: 'M40', fin: '1QF', desc: 'APU/FUEL/LP VALVE/CTL', ata: '28' },
+      { panel: '121VU', loc: 'N23', fin: '1QA', desc: 'FUEL/L WING TK/PUMP1 SPLY', ata: '28' },
+      { panel: '121VU', loc: 'N26', fin: '7QA', desc: 'FUEL/L WING TK/PUMP2 SPLY', ata: '28' },
+      { panel: '121VU', loc: 'N29', fin: '30QH', desc: 'ACT XFR VALVE MAN CTL', ata: '28' },
+      { panel: '121VU', loc: 'P23', fin: '29QA', desc: 'FUEL/CTR TK/PUMP1 SPLY', ata: '28' },
+      { panel: '121VU', loc: 'P26', fin: '30QA', desc: 'FUEL/CTR TK/PUMP2 SPLY', ata: '28' },
+      { panel: '121VU', loc: 'P28', fin: '10QH', desc: 'ACT2/XFR VLV/AUTO CTL', ata: '28' },
+      { panel: '121VU', loc: 'P29', fin: '9QH', desc: 'ACT1/XFR VALVE/AUTO CTL', ata: '28' },
+      { panel: '121VU', loc: 'Q23', fin: '2QA', desc: 'FUEL/R WING TK/PUMP1 SPLY', ata: '28' },
+      { panel: '121VU', loc: 'Q26', fin: '8QA', desc: 'FUEL/R WING TK/PUMP2 SPLY', ata: '28' },
+      { panel: '121VU', loc: 'Q29', fin: '25QH', desc: 'ACT PUMP SUPPLY', ata: '28' },
+      { panel: '121VU', loc: 'R23', fin: '3QA', desc: 'FUEL/PUMPS/1/L CTL AND R IND', ata: '28' },
+      { panel: '121VU', loc: 'R24', fin: '9QA', desc: 'FUEL/PUMPS/2/L CTL AND R IND', ata: '28' },
+      { panel: '121VU', loc: 'R25', fin: '1QL', desc: 'FUEL/CTR TK/L&R XFR/CTL & IND', ata: '28' },
+      { panel: '121VU', loc: 'R25', fin: '31QA', desc: 'FUEL/CTR TK/PUMPS1 AND 2/CTL AND IND', ata: '28' },
+      { panel: '121VU', loc: 'R26', fin: '2QL', desc: 'FUEL/CTR TK/L&R XFR/CTL & IND', ata: '28' },
+      { panel: '121VU', loc: 'R26', fin: '32QA', desc: 'FUEL/CTR TK/PUMPS1 AND 2/CTL AND IND', ata: '28' },
+      { panel: '121VU', loc: 'R27', fin: '3QL', desc: 'FUEL/CTR TK/AUTO/CTL', ata: '28' },
+      { panel: '121VU', loc: 'R27', fin: '47QA', desc: 'FUEL/CTR TK/AUTO/CTL', ata: '28' },
+      { panel: '121VU', loc: 'R28', fin: '4QA', desc: 'FUEL/PUMPS/1/R CTL AND L IND', ata: '28' },
+      { panel: '121VU', loc: 'R29', fin: '10QA', desc: 'FUEL/PUMPS/2/R CTL AND L IND', ata: '28' },
+
+      { panel: '123VU', loc: 'AD12', fin: '11QA', desc: 'L WING TK/PUMP 1/STBY SPLY', ata: '28' },
+      { panel: '123VU', loc: 'AE12', fin: '12QA', desc: 'R WING TK/PUMP 1/STBY SPLY', ata: '28' },
+
+      // -------------------- ATA 29: HYDRAULIC SYSTEM --------------------
+      { panel: '49VU', loc: 'C11', fin: '1841GN', desc: 'HYD/HYD/PRESS/XMTR', ata: '29' },
+      { panel: '49VU', loc: 'C12', fin: '2702GJ', desc: 'HYD/HYD PWR/B WARN/& CTL', ata: '29' },
+      { panel: '49VU', loc: 'C13', fin: '1703GK', desc: 'HYD/FIRE VALVE/G/ENG1', ata: '29' },
+      { panel: '49VU', loc: 'C14', fin: '3702GD', desc: 'HYD/FIRE VALVE/Y/ENG2', ata: '29' },
+      { panel: '49VU', loc: 'D14', fin: '2801GE', desc: 'HYD/RAT/CTL', ata: '29' },
+
+      { panel: '121VU', loc: 'N30', fin: '3803GX', desc: 'HYDRAULIC/HYD POWER/Y', ata: '29' },
+      { panel: '121VU', loc: 'N32', fin: '1832GQ', desc: 'HYDRAULIC/LOW/LVL/IND', ata: '29' },
+      { panel: '121VU', loc: 'N34', fin: '1801GL', desc: 'HYDRAULIC/SOL VALVES/G/Y/PTU', ata: '29' },
+      { panel: '121VU', loc: 'N35', fin: '1881GP', desc: 'HYDRAULIC/SOL VALVES/G/Y/B/LEAK/TST', ata: '29' },
+      { panel: '121VU', loc: 'P33', fin: '2803GE', desc: 'HYDRAULIC/RAT/SPLY/EXTN/SOL1', ata: '29' },
+      { panel: '121VU', loc: 'P35', fin: '1831GQ', desc: 'HYDRAULIC/HYD/QTY/IND', ata: '29' },
+      { panel: '121VU', loc: 'Q32', fin: '1807GL', desc: 'PTU INHIT/G SYS', ata: '29' },
+      { panel: '121VU', loc: 'Q33', fin: '1808GL', desc: 'PTU INHIT/Y SYS', ata: '29' },
+      { panel: '121VU', loc: 'Q36', fin: '3701GD', desc: 'HYDRAULIC/Y HYD/PUMP ENG2/CTL', ata: '29' },
+      { panel: '121VU', loc: 'Q37', fin: '3700GD', desc: 'HYDRAULIC/Y HYD/PUMP ENG2/MONG', ata: '29' },
+      { panel: '121VU', loc: 'R34', fin: '1702GK', desc: 'HYDRAULIC/G HYD/PUMP ENG1/MONG', ata: '29' },
+      { panel: '121VU', loc: 'R35', fin: '1701GK', desc: 'HYDRAULIC/G HYD/PUMP ENG1/CTL', ata: '29' },
+
+      { panel: '123VU', loc: 'AB03', fin: '3801GX', desc: 'Y HYD/ELEC/ELEC PUMP/NORM', ata: '29' },
+      { panel: '123VU', loc: 'AB06', fin: '3802GX', desc: 'Y HYD/ELEC/PUMP', ata: '29' },
+      { panel: '123VU', loc: 'AB09', fin: '2701GJ', desc: 'B HYD/ELEC PUMP', ata: '29' },
+
+      // -------------------- ATA 30: ICE & RAIN --------------------
+      { panel: '49VU', loc: 'C01', fin: '1DL', desc: 'ANTI ICE/WING/MONG', ata: '30' },
+      { panel: '49VU', loc: 'C02', fin: '2DL', desc: 'ANTI ICE/WING/CTL', ata: '30' },
+      { panel: '49VU', loc: 'D01', fin: '1DB1', desc: 'ANTI ICE/RAIN/RPLNT/CAPT', ata: '30' },
+      { panel: '49VU', loc: 'D02', fin: '3DA1', desc: 'ANTI ICE/PROBES/PITOT/1', ata: '30' },
+      { panel: '49VU', loc: 'D03', fin: '2DA1', desc: 'ANTI ICE/PROBES/PHC/1', ata: '30' },
+      { panel: '49VU', loc: 'D04', fin: '4DA1', desc: 'ANTI ICE/PROBES/AOA/1', ata: '30' },
+
+      { panel: '122VU', loc: 'V12', fin: '4DD1', desc: 'ANTI ICE/ICE DET/L', ata: '30' },
+      { panel: '122VU', loc: 'V13', fin: '4DD2', desc: 'ANTI ICE/ICE DET/R', ata: '30' },
+      { panel: '122VU', loc: 'W10', fin: '1DN2', desc: 'ANTI ICE/ENG/2', ata: '30' },
+      { panel: '122VU', loc: 'W11', fin: '1DB2', desc: 'ANTI ICE/RAIN/RPLNT/F/O', ata: '30' },
+      { panel: '122VU', loc: 'W12', fin: '4DB2', desc: 'ANTI ICE/F/O/WIPER', ata: '30' },
+      { panel: '122VU', loc: 'W13', fin: '5DG2', desc: 'ANTI ICE/WHC/2', ata: '30' },
+      { panel: '122VU', loc: 'W14', fin: '4DG2', desc: 'ANTI ICE/WINDOWS/R', ata: '30' },
+      { panel: '122VU', loc: 'X10', fin: '1DN1', desc: 'ANTI ICE/ENG/1', ata: '30' },
+      { panel: '122VU', loc: 'X12', fin: '4DB1', desc: 'ANTI ICE/WIPER/CAPT', ata: '30' },
+      { panel: '122VU', loc: 'X13', fin: '5DG1', desc: 'ANTI ICE/WHC/1', ata: '30' },
+      { panel: '122VU', loc: 'X14', fin: '4DG1', desc: 'ANTI ICE/WINDOWS/L', ata: '30' },
+      { panel: '122VU', loc: 'Y10', fin: '11DA2', desc: 'ANTI ICE/PROBES/P2/T2/ENG2', ata: '30' },
+      { panel: '122VU', loc: 'Y11', fin: '5DA2', desc: 'ANTI ICE/PROBES/2/STATIC', ata: '30' },
+      { panel: '122VU', loc: 'Y12', fin: '2DA2', desc: 'ANTI ICE/PROBES/PHC/2', ata: '30' },
+      { panel: '122VU', loc: 'Y13', fin: '4DA2', desc: 'ANTI ICE/PROBES/2/AOA', ata: '30' },
+      { panel: '122VU', loc: 'Y14', fin: '3DA2', desc: 'ANTI ICE/PROBES/2/PITOT', ata: '30' },
+      { panel: '122VU', loc: 'Y15', fin: '1DA2', desc: 'ANTI ICE/PROBES/2/TAT', ata: '30' },
+      { panel: '122VU', loc: 'Y16', fin: '2DA3', desc: 'ANTI ICE/PROBES/PHC/3', ata: '30' },
+      { panel: '122VU', loc: 'Z10', fin: '11DA1', desc: 'ANTI ICE/PROBES/P2/T2/ENG1', ata: '30' },
+      { panel: '122VU', loc: 'Z12', fin: '1DA1', desc: 'ANTI ICE/PROBES/1/TAT', ata: '30' },
+      { panel: '122VU', loc: 'Z13', fin: '5DA1', desc: 'ANTI ICE/PROBES/1/STATIC', ata: '30' },
+      { panel: '122VU', loc: 'Z14', fin: '5DA3', desc: 'ANTI ICE/PROBES/3/STATIC', ata: '30' },
+      { panel: '122VU', loc: 'Z15', fin: '4DA3', desc: 'ANTI ICE/PROBES/3/AOA', ata: '30' },
+      { panel: '122VU', loc: 'Z16', fin: '3DA3', desc: 'ANTI ICE/PROBES/3/PITOT', ata: '30' },
+
+      { panel: '123VU', loc: 'AF03', fin: '1DG2', desc: 'ANTI ICE/R/WHSLD', ata: '30' },
+      { panel: '123VU', loc: 'AF10', fin: '1DG1', desc: 'ANTI ICE/L/WHSLD', ata: '30' },
+
+      { panel: '2000VU', loc: 'A01', fin: '2DW', desc: 'POT WIP-HEATER-CTL', ata: '30' },
+      { panel: '2000VU', loc: 'A02', fin: '2DW', desc: 'POT/WASTE WIP-HEATER-CTL', ata: '30' },
+      { panel: '2000VU', loc: 'A02', fin: '1DW', desc: 'POT WIP-HEATER-LINE', ata: '30' },
+      { panel: '2000VU', loc: 'A03', fin: '1DW', desc: 'POT/WASTE WIP HEATER LINE', ata: '30' },
+      { panel: '2000VU', loc: 'A03', fin: '21DW', desc: 'POT/WASTE WIP-HEATER-LINE', ata: '30' },
+      { panel: '2000VU', loc: 'B01', fin: '8DU', desc: 'WASTE WIP-HEATER-LINE', ata: '30' },
+      { panel: '2000VU', loc: 'B02', fin: '9DU', desc: 'WASTE WIP-HEATER-CTL', ata: '30' },
+      { panel: '2000VU', loc: 'B02', fin: '102DU', desc: 'WASTE WIP-HEATER-LINE', ata: '30' },
+      { panel: '2000VU', loc: 'B03', fin: '1DU', desc: 'WASTE WIP-DRAINMAST-FWD', ata: '30' },
+      { panel: '2000VU', loc: 'B03', fin: '101DU', desc: 'WASTE WIP-HEATER-LINE', ata: '30' },
+      { panel: '2000VU', loc: 'B04', fin: '8DU', desc: 'WASTE WIP-HEATER-LINE', ata: '30' },
+      { panel: '2000VU', loc: 'B05', fin: '9DU', desc: 'WASTE WIP-HEATER-CTL', ata: '30' },
+      { panel: '2000VU', loc: 'B06', fin: '1DU', desc: 'WASTE WIP-DRAINMAST-FWD', ata: '30' },
+      { panel: '2000VU', loc: 'B08', fin: '20DU', desc: 'WASTE WIP-CARGO DRAIN VALVE', ata: '30' },
+
+      { panel: '2001VU', loc: 'D01', fin: '15DV', desc: 'POT WIP-SVCE-PNL', ata: '30' },
+      { panel: '2001VU', loc: 'D02', fin: '32DW', desc: 'POT/WASTE WIP HEATER CTL', ata: '30' },
+      { panel: '2001VU', loc: 'D03', fin: '31DW', desc: 'POT/WASTE WIP HEATER LINE', ata: '30' },
+      { panel: '2001VU', loc: 'D04', fin: '51DW', desc: 'POT/WASTE WIP-HEATER-LINE', ata: '30' },
+      { panel: '2001VU', loc: 'E01', fin: '11DU', desc: 'WASTE WIP-DRAINMAST-AFT', ata: '30' },
+      { panel: '2001VU', loc: 'E02', fin: '21DU', desc: 'WASTE WIP-DRAINMAST-MID', ata: '30' },
+      { panel: '2001VU', loc: 'E03', fin: '10DU', desc: 'WASTE WIP-HEATER CTL', ata: '30' },
+      { panel: '2001VU', loc: 'E04', fin: '22DU', desc: 'WASTE WIP-HEATER-LINE', ata: '30' },
+      { panel: '2001VU', loc: 'E04', fin: '31DU', desc: 'WASTE WIP-HEATER-LINE', ata: '30' },
+      { panel: '2001VU', loc: 'E05', fin: '32DU', desc: 'WASTE WIP CARGO DRAIN VALVE', ata: '30' },
+
+      // -------------------- ATA 31: INSTRUMENT SYSTEM --------------------
+      { panel: '49VU', loc: 'E01', fin: '12WT1', desc: 'EIS/ND CAPT/SPLY', ata: '31' },
+      { panel: '49VU', loc: 'E02', fin: '23WT1', desc: 'EIS/ND CAPT/SWTG', ata: '31' },
+      { panel: '49VU', loc: 'E03', fin: '11WT1', desc: 'EIS/PFD CAPT/SPLY', ata: '31' },
+      { panel: '49VU', loc: 'E04', fin: '22WT1', desc: 'EIS/PFD CAPT/SWTG', ata: '31' },
+      { panel: '49VU', loc: 'E05', fin: '13WT1', desc: 'EIS/ECAM DU/UPPER/SPLY', ata: '31' },
+      { panel: '49VU', loc: 'E06', fin: '24WT1', desc: 'EIS/ECAM DU/UPPER/SWTG', ata: '31' },
+      { panel: '49VU', loc: 'E07', fin: '21WT3', desc: 'EIS/DMC3/SWTG', ata: '31' },
+      { panel: '49VU', loc: 'E08', fin: '17WT1', desc: 'EIS/RLY/BOX/CAPT', ata: '31' },
+      { panel: '49VU', loc: 'E09', fin: '21WT1', desc: 'EIS/DMC1/SWTG', ata: '31' },
+      { panel: '49VU', loc: 'E10', fin: '14WT1', desc: 'EIS/DMC3/STBY/SPLY', ata: '31' },
+      { panel: '49VU', loc: 'E11', fin: '10WT1', desc: 'EIS/DMC1/SPLY', ata: '31' },
+      { panel: '49VU', loc: 'E12', fin: '15WT', desc: 'EIS/ECAM/CTL/PNL', ata: '31' },
+      { panel: '49VU', loc: 'F01', fin: '3WW', desc: 'FWS/FWC1/SPLY', ata: '31' },
+      { panel: '49VU', loc: 'F02', fin: '5WV', desc: 'SDAC/1/26VAC SYNC/AC ESS BUS', ata: '31' },
+      { panel: '49VU', loc: 'F03', fin: '6WV', desc: 'SDAC/2/26VAC SYNC/AC ESS BUS', ata: '31' },
+      { panel: '49VU', loc: 'F04', fin: '3WV', desc: 'SDAC/1/SPLY', ata: '31' },
+      { panel: '49VU', loc: 'F05', fin: '12WV', desc: 'SDAC/1 AND 2/28VDC/ESS BUS', ata: '31' },
+      { panel: '49VU', loc: 'F10', fin: '5WW', desc: 'CAPT/LOUD/SPKR', ata: '31' },
+      { panel: '49VU', loc: 'F11', fin: '6FS', desc: 'CLOCK/NORM/SPLY', ata: '31' },
+      { panel: '49VU', loc: 'G14', fin: '1SD1', desc: 'NAV/DME/1', ata: '31' },
+
+      { panel: '106VU', loc: 'B05', fin: '27WV', desc: 'EMER/GEN/REF', ata: '31' },
+      { panel: '106VU', loc: 'C03', fin: '68WV', desc: 'DC BUS/1 AND 2/MONG', ata: '31' },
+
+      { panel: '121VU', loc: 'J15', fin: '5TD', desc: 'DLS&/DLRB/SPLY', ata: '31' },
+      { panel: '121VU', loc: 'J16', fin: '3TD', desc: 'DATA/LOADER/SPLY', ata: '31' },
+      { panel: '121VU', loc: 'J17', fin: '8TW', desc: 'CFDS/CFDIU/BACK/UP', ata: '31' },
+      { panel: '121VU', loc: 'J18', fin: '2TW', desc: 'CFDS/CFDIU/SPLY', ata: '31' },
+      { panel: '121VU', loc: 'J19', fin: '9TW', desc: 'CFDS/TEST PLUG/1', ata: '31' },
+      { panel: '121VU', loc: 'J20', fin: '10TW', desc: 'CFDS/TEST PLUG/2', ata: '31' },
+      { panel: '121VU', loc: 'J21', fin: '6TW', desc: 'PTR/SPLY', ata: '31' },
+      { panel: '121VU', loc: 'K06', fin: '1SD2', desc: 'COM NAV/DME/2', ata: '31' },
+      { panel: '121VU', loc: 'K15', fin: '4TV', desc: 'AIDS/DMU', ata: '31' },
+      { panel: '121VU', loc: 'K15', fin: '5TV', desc: 'AIDS & RCDR/FDIMU', ata: '31' },
+      { panel: '121VU', loc: 'K16', fin: '7TU', desc: 'RCDR/DFDR', ata: '31' },
+      { panel: '121VU', loc: 'K17', fin: '8TU', desc: 'FDIU & QAR', ata: '31' },
+      { panel: '121VU', loc: 'K17', fin: '14TU', desc: 'AIDS & RCDR/QAR', ata: '31' },
+      { panel: '121VU', loc: 'K18', fin: '9TU', desc: 'RCDR/ACCLRM', ata: '31' },
+      { panel: '121VU', loc: 'K19', fin: '14TD', desc: 'PDL/PWR/SPLY', ata: '31' },
+      { panel: '121VU', loc: 'N02', fin: '4FS', desc: 'CLOCK/STBY/SPLY', ata: '31' },
+      { panel: '121VU', loc: 'N03', fin: '4FS', desc: 'CLOCK/STBY/SPLY', ata: '31' },
+      { panel: '121VU', loc: 'P02', fin: '46WV', desc: 'EIS/SDAC1 AND 2/DOOR/DET/AVNCS', ata: '31' },
+      { panel: '121VU', loc: 'P03', fin: '44WV', desc: 'EIS/SDAC1 AND 2/BUS2/28VDC', ata: '31' },
+      { panel: '121VU', loc: 'P04', fin: '14WV', desc: 'EIS/SDAC1 AND 2/BUS1/28VDC', ata: '31' },
+      { panel: '121VU', loc: 'P05', fin: '48WV', desc: 'EIS/SDAC1 AND 2/DOOR/DET/PAX', ata: '31' },
+      { panel: '121VU', loc: 'P08', fin: '4WW', desc: 'EIS/F/O/LOUD/SPKR', ata: '31' },
+      { panel: '121VU', loc: 'Q02', fin: '8WV', desc: 'EIS/SDAC/2/BUS2/26VAC SYNC AC', ata: '31' },
+      { panel: '121VU', loc: 'Q03', fin: '7WV', desc: 'EIS/SDAC/1/BUS2/26VAC SYNC AC', ata: '31' },
+      { panel: '121VU', loc: 'Q04', fin: '9WV', desc: 'EIS/SDAC/1/BUS1/26VAC SYNC AC', ata: '31' },
+      { panel: '121VU', loc: 'Q05', fin: '10WV', desc: 'EIS/SDAC/2/BUS1/26VAC SYNC AC', ata: '31' },
+      { panel: '121VU', loc: 'Q06', fin: '2WV', desc: 'EIS/SDAC/2/SPLY', ata: '31' },
+      { panel: '121VU', loc: 'Q07', fin: '2WW', desc: 'EIS/FWC2/SPLY', ata: '31' },
+      { panel: '121VU', loc: 'Q08', fin: '10WT2', desc: 'EIS/DMC2/SPLY', ata: '31' },
+      { panel: '121VU', loc: 'Q09', fin: '10WT3', desc: 'EIS/DMC3/SPLY', ata: '31' },
+      { panel: '121VU', loc: 'R03', fin: '11WT2', desc: 'EIS/PFD/F/O', ata: '31' },
+      { panel: '121VU', loc: 'R04', fin: '12WT2', desc: 'EIS/ND/F/O', ata: '31' },
+      { panel: '121VU', loc: 'R05', fin: '22WT2', desc: 'EIS/PFD/F/O/SWTG', ata: '31' },
+      { panel: '121VU', loc: 'R06', fin: '23WT2', desc: 'EIS/ND/F/O/SWTG', ata: '31' },
+      { panel: '121VU', loc: 'R07', fin: '17WT2', desc: 'EIS/RLY/BOX/F/O', ata: '31' },
+      { panel: '121VU', loc: 'R08', fin: '21WT2', desc: 'EIS/DMC2/SWTG', ata: '31' },
+      { panel: '121VU', loc: 'R10', fin: '24WT2', desc: 'EIS/ECAM DU/LOWER/SWTG', ata: '31' },
+      { panel: '121VU', loc: 'R11', fin: '13WT2', desc: 'EIS/ECAM DU/LOWER/SPLY', ata: '31' },
+
+      // -------------------- ATA 32: LANDING GEAR --------------------
+      { panel: '49VU', loc: 'C09', fin: '1GA', desc: 'L/G/LGCIU/SYS1/NORM', ata: '32' },
+      { panel: '49VU', loc: 'C10', fin: '61GG', desc: 'L/G/Y BRK/PRESS/IND / ABCU &/Y BRK/PRESS IND', ata: '32' },
+
+      { panel: '121VU', loc: 'L32', fin: '1GS', desc: 'HYDRAULIC/BRK FAN/WHEELS/1 AND 2', ata: '32' },
+      { panel: '121VU', loc: 'L35', fin: '2GS', desc: 'HYDRAULIC/BRK FAN/WHEELS/3 AND 4', ata: '32' },
+      { panel: '121VU', loc: 'M31', fin: '1GV', desc: 'HYDRAULIC/TIRE/PRESS', ata: '32' },
+      { panel: '121VU', loc: 'M32', fin: '3GS', desc: 'HYDRAULIC/BRK/FAN/CTL', ata: '32' },
+      { panel: '121VU', loc: 'M33', fin: '2GG', desc: 'HYDRAULIC/BRAKING AND STEERING/SYS1/IND AND/SPLY', ata: '32' },
+      { panel: '121VU', loc: 'M34', fin: '1GG', desc: 'HYDRAULIC/BRAKING AND STEERING/SYS1/CTL', ata: '32' },
+      { panel: '121VU', loc: 'M35', fin: '3GG', desc: 'HYDRAULIC/BRAKING AND STEERING/SYS2/CTL', ata: '32' },
+      { panel: '121VU', loc: 'M36', fin: '4GG', desc: 'HYDRAULIC/BRAKING AND STEERING/SYS2/SPLY', ata: '32' },
+      { panel: '121VU', loc: 'M37', fin: '1GW', desc: 'HYDRAULIC/BRK/TEMP/DET/UNIT', ata: '32' },
+      { panel: '121VU', loc: 'N36', fin: '70GG', desc: 'HYDRAULIC/PARK BRK/CTL/NORM', ata: '32' },
+      { panel: '121VU', loc: 'N37', fin: '71GG', desc: 'HYDRAULIC/PARK BRK/CTL/STBY', ata: '32' },
+      { panel: '121VU', loc: 'P30', fin: '110GG', desc: 'ABCU/HOT BUS/SPLY', ata: '32' },
+      { panel: '121VU', loc: 'Q32', fin: '1807GL', desc: 'PTU INHIT/G SYS', ata: '32' },
+      { panel: '121VU', loc: 'Q33', fin: '1808GL', desc: 'PTU INHIT/Y SYS', ata: '32' },
+      { panel: '121VU', loc: 'Q34', fin: '52GA', desc: 'HYDRAULIC/LGCIU/SYS1/GRND SPLY', ata: '32' },
+      { panel: '121VU', loc: 'Q35', fin: '2GA', desc: 'HYDRAULIC/LGCIU/SYS2', ata: '32' },
+      { panel: '121VU', loc: 'R32', fin: '58GA', desc: 'LGCIU/BAT SPLY/SYS1', ata: '32' },
+      { panel: '121VU', loc: 'R33', fin: '59GA', desc: 'LGCIU/BAT SPLY/SYS2', ata: '32' },
+
+      // -------------------- ATA 33: LIGHTING SYSTEM --------------------
+      { panel: '49VU', loc: 'H03', fin: '29LP', desc: 'LIGHTING/XFMR/115V.5V/ESS BUS', ata: '33' },
+      { panel: '49VU', loc: 'H04', fin: '1LF', desc: 'LIGHTING/ICE AND STBY/COMP/LIGHT', ata: '33' },
+      { panel: '49VU', loc: 'H05', fin: '1WL', desc: 'LIGHTING/EMER LT/CABIN', ata: '33' },
+      { panel: '49VU', loc: 'H06', fin: '2WL', desc: 'LIGHTING/EMER LT/CABIN', ata: '33' },
+      { panel: '49VU', loc: 'H07', fin: '79WL', desc: 'LIGHTING/EMER LT/CABIN', ata: '33' },
+      { panel: '49VU', loc: 'H08', fin: '1LE', desc: 'LIGHTING/EMER LT/CKPT/DOME', ata: '33' },
+
+      { panel: '122VU', loc: 'T02', fin: '2LA', desc: 'LIGHTING/EXT LT/NAV2/AND LOGO/LT', ata: '33' },
+      { panel: '122VU', loc: 'T03', fin: '1LA', desc: 'LIGHTING/EXT LT/NAV1/AND LOGO/LT', ata: '33' },
+      { panel: '122VU', loc: 'T04', fin: '1LB', desc: 'LIGHTING/LANDING LT/L/SPLY', ata: '33' },
+      { panel: '122VU', loc: 'T05', fin: '3LB', desc: 'LIGHTING/LANDING LT/L/CTL', ata: '33' },
+      { panel: '122VU', loc: 'T06', fin: '2LB', desc: 'LIGHTING/LANDING/R/SPLY', ata: '33' },
+      { panel: '122VU', loc: 'T07', fin: '4LB', desc: 'LIGHTING/LANDING LT/R/CTL', ata: '33' },
+      { panel: '122VU', loc: 'U03', fin: '5LV', desc: 'LIGHTING/EXT LT/BEACON/LOWER', ata: '33' },
+      { panel: '122VU', loc: 'U06', fin: '1LV', desc: 'LIGHTING/EXT LT/BEACON/UPPER', ata: '33' },
+      { panel: '122VU', loc: 'V02', fin: '1LY', desc: 'LIGHTING/LOGO/R', ata: '33' },
+      { panel: '122VU', loc: 'V03', fin: '2LY', desc: 'LIGHTING/LOGO/L', ata: '33' },
+      { panel: '122VU', loc: 'V05', fin: '10LV', desc: 'LIGHTING/WING/STROBE', ata: '33' },
+      { panel: '122VU', loc: 'V07', fin: '3WL', desc: 'LIGHTING/CABIN/EMER/LT', ata: '33' },
+      { panel: '122VU', loc: 'W02', fin: '5LX', desc: 'LIGHTING/EXT LT/WING/AND ENG SCAN/L', ata: '33' },
+      { panel: '122VU', loc: 'W03', fin: '1LX', desc: 'LIGHTING/EXT LT/WING/AND ENG SCAN/R', ata: '33' },
+      { panel: '122VU', loc: 'W05', fin: '1LC2', desc: 'LIGHTING/EXT LT/RWY TURN OFF/R', ata: '33' },
+      { panel: '122VU', loc: 'W06', fin: '1LC1', desc: 'LIGHTING/EXT LT/RWY TURN OFF/L', ata: '33' },
+      { panel: '122VU', loc: 'W07', fin: '3LR', desc: 'LIGHTING/EXT LT/TAXI AND TAKE OFF/TO', ata: '33' },
+      { panel: '122VU', loc: 'W08', fin: '1LR', desc: 'LIGHTING/EXT LT/TAXI AND TAKE OFF/TAXI', ata: '33' },
+      { panel: '122VU', loc: 'W09', fin: '2LR', desc: 'LIGHTING/EXT LT/TAXI AND TAKE OFF/CTL', ata: '33' },
+      { panel: '122VU', loc: 'X03', fin: '28LP', desc: 'LIGHTING/ANN LT SPLY/XFMR/STAT INV', ata: '33' },
+      { panel: '122VU', loc: 'X04', fin: '26LP', desc: 'LIGHTING/ANN LT SPLY/XFMR/BUS 1', ata: '33' },
+      { panel: '122VU', loc: 'X05', fin: '27LP', desc: 'LIGHTING/ANN LT SPLY/XFMR/BUS 2', ata: '33' },
+      { panel: '122VU', loc: 'X06', fin: '30LP', desc: 'LIGHTING/TST/BOARD/SPLY', ata: '33' },
+      { panel: '122VU', loc: 'X07', fin: '1LL', desc: 'LIGHTING/WHL WELL/LTG/OUT', ata: '33' },
+      { panel: '122VU', loc: 'X08', fin: '2LL', desc: 'LIGHTING/WHL WELL/LTG/DOME', ata: '33' },
+      { panel: '122VU', loc: 'Y03', fin: '3LF', desc: 'LIGHTING/INSTL LT/OVHD/PNL', ata: '33' },
+      { panel: '122VU', loc: 'Y04', fin: '4LF', desc: 'LIGHTING/INSTL LT/MAIN INST/PNL AND/PED', ata: '33' },
+      { panel: '122VU', loc: 'Y05', fin: '5LF', desc: 'LIGHTING/INSTL LT/GLARE/SHLD', ata: '33' },
+      { panel: '122VU', loc: 'Y06', fin: '3LE', desc: 'LIGHTING/CKPT/DOME', ata: '33' },
+      { panel: '122VU', loc: 'Z04', fin: '2LE', desc: 'LIGHTING/FLOOD/CTR INST/PNL', ata: '33' },
+      { panel: '122VU', loc: 'Z05', fin: '5LE', desc: 'LIGHTING/FLOOD/CAPT/SIDE', ata: '33' },
+      { panel: '122VU', loc: 'Z06', fin: '4LE', desc: 'LIGHTING/FLOOD/F/O/SIDE', ata: '33' },
+      { panel: '122VU', loc: 'Z07', fin: '1LS', desc: 'LIGHTING/AVNCS COMPT/DOME', ata: '33' },
+      { panel: '122VU', loc: 'Z08', fin: '11LS', desc: 'LIGHTING/AVNCS COMPT/OUT/28VDC', ata: '33' },
+      { panel: '122VU', loc: 'Z09', fin: '12LS', desc: 'LIGHTING/AVNCS COMPT/OUT/115VAC', ata: '33' },
+
+      { panel: '2000VU', loc: 'F01', fin: '1WJ', desc: 'LAV FWD & MID-OCCUPIED', ata: '33' },
+      { panel: '2000VU', loc: 'G01', fin: '1LW', desc: 'PASSENGER READING LIGHT', ata: '33' },
+      { panel: '2000VU', loc: 'G02', fin: '2LW', desc: 'PASSENGER READING LIGHT', ata: '33' },
+      { panel: '2000VU', loc: 'G03', fin: '3LW', desc: 'PASSENGER READING LIGHT', ata: '33' },
+      { panel: '2000VU', loc: 'G04', fin: '4LW', desc: 'PASSENGER READING LIGHT', ata: '33' },
+      { panel: '2000VU', loc: 'G05', fin: '5LW', desc: 'PASSENGER READING LIGHT', ata: '33' },
+      { panel: '2000VU', loc: 'G06', fin: '6LW', desc: 'PASSENGER READING LIGHT', ata: '33' },
+      { panel: '2000VU', loc: 'G08', fin: '1LK', desc: 'AIR CONDTN-COMPT-OUTLET', ata: '33' },
+      { panel: '2000VU', loc: 'H01', fin: '300LG', desc: 'CAB LIGHT PWR-WINDOW-FWD', ata: '33' },
+      { panel: '2000VU', loc: 'H02', fin: '303LG', desc: 'CAB LIGHT PWR-WINDOW-FWD', ata: '33' },
+      { panel: '2000VU', loc: 'H03', fin: '301LG', desc: 'CAB LIGHT PWR-WINDOW-AFT', ata: '33' },
+      { panel: '2000VU', loc: 'H04', fin: '302LG', desc: 'CAB LIGHT PWR-WINDOW-AFT', ata: '33' },
+      { panel: '2000VU', loc: 'H05', fin: '305LG', desc: 'CAB LIGHT PWR-CEILING-FWD', ata: '33' },
+      { panel: '2000VU', loc: 'H06', fin: '306LG', desc: 'CAB LIGHT PWR-CEILING-FWD', ata: '33' },
+      { panel: '2000VU', loc: 'H07', fin: '304LG', desc: 'CAB LIGHT PWR-CEILING-AFT', ata: '33' },
+      { panel: '2000VU', loc: 'H08', fin: '307LG', desc: 'CAB LIGHT PWR-CEILING-AFT', ata: '33' },
+      { panel: '2000VU', loc: 'J01', fin: '1LQ', desc: 'LIGHT-LAV', ata: '33' },
+      { panel: '2000VU', loc: 'J02', fin: '308LG', desc: 'LIGHT-CABIN-ENTRY', ata: '33' },
+      { panel: '2000VU', loc: 'J03', fin: '1LZ', desc: 'LIGHT-ATTND-WORK', ata: '33' },
+      { panel: '2000VU', loc: 'J04', fin: '100LZ', desc: 'LIGHT-STWG', ata: '33' },
+      { panel: '2000VU', loc: 'J05', fin: '1LZ', desc: 'LIGHT-ATTND-WORK', ata: '33' },
+      { panel: '2000VU', loc: 'J06', fin: '1LU', desc: 'LIGHT-CARGO COMPT-FWD', ata: '33' },
+      { panel: '2000VU', loc: 'J06', fin: '100LZ', desc: 'LIGHT-STWG', ata: '33' },
+      { panel: '2000VU', loc: 'J07', fin: '2LU', desc: 'LIGHT-CARGO COMPT-AFT', ata: '33' },
+      { panel: '2000VU', loc: 'J08', fin: '3LU', desc: 'LIGHT-LDG-AREA', ata: '33' },
+
+      { panel: '2001VU', loc: 'B04', fin: '11WJ', desc: 'LAVATORY AFT-OCCUPIED', ata: '33' },
+      { panel: '2001VU', loc: 'E06', fin: '111LZ', desc: 'LIGHT-STWG', ata: '33' },
+      { panel: '2001VU', loc: 'E07', fin: '1LJ', desc: 'LIGHT-SEC 19', ata: '33' },
+      { panel: '2001VU', loc: 'E08', fin: '2LJ', desc: 'LIGHT-APU', ata: '33' },
+
+      // -------------------- ATA 34: NAVIGATION --------------------
+      { panel: '49VU', loc: 'F06', fin: '4FP1', desc: 'NAV PROBES/ADIRU1/115VAC', ata: '34' },
+      { panel: '49VU', loc: 'F07', fin: '5FP1', desc: 'NAV PROBES/ADIRU 1/AND AOA 1/26VAC', ata: '34' },
+      { panel: '49VU', loc: 'F09', fin: '8FP', desc: 'NAV PROBES/ADIRU3/PWR/SWTG', ata: '34' },
+      { panel: '49VU', loc: 'F12', fin: '5FN', desc: 'NAV/STBY/HORIZON', ata: '34' },
+      { panel: '49VU', loc: 'F13', fin: '12FN', desc: 'NAV/VOR/DME/RMI', ata: '34' },
+      { panel: '49VU', loc: 'F14', fin: '16FN', desc: 'NAV/STBY/ALTM', ata: '34' },
+      { panel: '49VU', loc: 'G11', fin: '5SH1', desc: 'COM NAV/ATC/1', ata: '34' },
+      { panel: '49VU', loc: 'G12', fin: '42RT1', desc: 'NAV/MMR/1', ata: '34' },
+      { panel: '49VU', loc: 'G13', fin: '2RS1', desc: 'NAV/VOR/1', ata: '34' },
+      { panel: '49VU', loc: 'H14', fin: '1RP1', desc: 'NAV/ADF/1', ata: '34' },
+
+      { panel: '105VU', loc: 'C02', fin: '6FP1', desc: 'ADIRS/ADIRU1/28VDC', ata: '34' },
+      { panel: '105VU', loc: 'J01', fin: '23FN', desc: 'NAV/STBY/INST/BAT', ata: '34' },
+
+      { panel: '121VU', loc: 'K02', fin: '1RP2', desc: 'COM NAV/ADF/2', ata: '34' },
+      { panel: '121VU', loc: 'K07', fin: '5SH2', desc: 'COM NAV/ATC/2', ata: '34' },
+      { panel: '121VU', loc: 'K08', fin: '2RS2', desc: 'COM NAV/VOR/2', ata: '34' },
+      { panel: '121VU', loc: 'K09', fin: '42RT2', desc: 'COM NAV/MMR/2', ata: '34' },
+      { panel: '121VU', loc: 'K10', fin: '4SG', desc: 'COM NAV/TCAS', ata: '34' },
+      { panel: '121VU', loc: 'K11', fin: '1SA1', desc: 'COM NAV/RAD ALTM/1', ata: '34' },
+      { panel: '121VU', loc: 'K12', fin: '1SA2', desc: 'COM NAV/RAD ALTM/2', ata: '34' },
+      { panel: '121VU', loc: 'K13', fin: '5SQ1', desc: 'COM NAV/RADAR/1', ata: '34' },
+      { panel: '121VU', loc: 'K14', fin: '5SQ2', desc: 'COM NAV/RADAR/2', ata: '34' },
+      { panel: '121VU', loc: 'L07', fin: '42RT2', desc: 'COM NAV/MMR/2', ata: '34' },
+      { panel: '121VU', loc: 'M03', fin: '7RN', desc: 'COM NAV/ACP/AVNCS/COMPT', ata: '34' },
+      { panel: '121VU', loc: 'N03', fin: '6FP3', desc: 'ADIRS/ADIRU/3/28VDC', ata: '34' },
+      { panel: '121VU', loc: 'N04', fin: '6FP2', desc: 'ADIRS/ADIRU/2/28VDC', ata: '34' },
+      { panel: '121VU', loc: 'N04', fin: '6FP3', desc: 'ADIRS/ADIRU/3/28VDC', ata: '34' },
+      { panel: '121VU', loc: 'N05', fin: '4FP3', desc: 'ADIRS/ADIRU/3/115VAC', ata: '34' },
+      { panel: '121VU', loc: 'N05', fin: '6FP2', desc: 'ADIRS/ADIRU/2/28VDC', ata: '34' },
+      { panel: '121VU', loc: 'N06', fin: '4FP2', desc: 'ADIRS/ADIRU/2/115VAC', ata: '34' },
+      { panel: '121VU', loc: 'N06', fin: '4FP3', desc: 'ADIRS/ADIRU/3/115VAC', ata: '34' },
+      { panel: '121VU', loc: 'N07', fin: '5FP3', desc: 'ADIRS/ADIRU/3/26VAC AND AOA', ata: '34' },
+      { panel: '121VU', loc: 'N07', fin: '4FP2', desc: 'ADIRS/ADIRU/2/115VAC', ata: '34' },
+      { panel: '121VU', loc: 'N08', fin: '5FP2', desc: 'ADIRS/ADIRU/2/26VAC AND AOA', ata: '34' },
+      { panel: '121VU', loc: 'N08', fin: '5FP3', desc: 'ADIRS/ADIRU/3/26VAC AND AOA', ata: '34' },
+      { panel: '121VU', loc: 'N09', fin: '9FP', desc: 'ADIRS/ADIRU/3PWR/SWTG', ata: '34' },
+      { panel: '121VU', loc: 'N09', fin: '5FP2', desc: 'ADIRS/ADIRU/2/26VAC AND AOA', ata: '34' },
+      { panel: '121VU', loc: 'N10', fin: '10FP', desc: 'ADIRS/ADIRU/2PWR/SHED', ata: '34' },
+      { panel: '121VU', loc: 'N10', fin: '9FP', desc: 'ADIRS/ADIRU/3PWR/SWTG', ata: '34' },
+      { panel: '121VU', loc: 'N11', fin: '10FP', desc: 'ADIRS/ADIRU/2PWR/SHED', ata: '34' },
+      { panel: '121VU', loc: 'P06', fin: '2WZ', desc: 'EIS/GPWS/28VDC', ata: '34' },
+      { panel: '121VU', loc: 'P07', fin: '3WZ', desc: 'EIS/GPWS/115VAC', ata: '34' },
+
+      // -------------------- ATA 35: OXYGEN --------------------
+      { panel: '49VU', loc: 'HA01', fin: '1HT', desc: 'OXYGEN/CREW/OXY/SPLY', ata: '35' },
+      { panel: '49VU', loc: 'HA02', fin: '1WR', desc: 'OXYGEN/PASSENGER/CTL AND WARN', ata: '35' },
+      { panel: '49VU', loc: 'HA03', fin: '2WR', desc: 'OXYGEN/PASSENGER/CTL AND WARN', ata: '35' },
+      { panel: '49VU', loc: 'HA04', fin: '3WR', desc: 'OXYGEN/PASSENGER/CTL AND WARN', ata: '35' },
+      { panel: '49VU', loc: 'HA05', fin: '4WR', desc: 'OXYGEN/PASSENGER/ACTUATION', ata: '35' },
+      { panel: '49VU', loc: 'HA06', fin: '5WR', desc: 'OXYGEN/PASSENGER/ACTUATION', ata: '35' },
+      { panel: '49VU', loc: 'HA07', fin: '6WR', desc: 'OXYGEN/PASSENGER/ACTUATION', ata: '35' },
+      { panel: '49VU', loc: 'HA08', fin: '7WR', desc: 'OXYGEN/PASSENGER/ACTUATION', ata: '35' },
+
+      // -------------------- ATA 36: PNEUMATICS --------------------
+      { panel: '49VU', loc: 'D11', fin: '2HA1', desc: 'AIR BLEED/ENG 1/MONG', ata: '36' },
+      { panel: '49VU', loc: 'D12', fin: '3HA1', desc: 'AIR BLEED/ENG 1/CTL', ata: '36' },
+      { panel: '49VU', loc: 'D13', fin: '2HV', desc: 'AIR BLEED/X FEED/VALVE/BAT', ata: '36' },
+
+      { panel: '122VU', loc: 'Z20', fin: '1HV', desc: 'AIR BLEED/X FEED VALVE/NORM', ata: '36' },
+      { panel: '122VU', loc: 'Z22', fin: '2HA2', desc: 'AIR BLEED/ENG 2/MONG', ata: '36' },
+      { panel: '122VU', loc: 'Z23', fin: '3HA2', desc: 'AIR BLEED/ENG 2/CTL', ata: '36' },
+
+      // -------------------- ATA 38: WATER / WASTE --------------------
+      { panel: '2000VU', loc: 'B01', fin: '1MA', desc: 'WATER SYSTEM-QANT-IND', ata: '38' },
+      { panel: '2000VU', loc: 'F02', fin: '1MB', desc: 'LAV FWD-HOT WATER-A / A/B / FWD&MID', ata: '38' },
+      { panel: '2000VU', loc: 'F03', fin: '10MB', desc: 'LAV FWD & MID HOT WATER', ata: '38' },
+
+      { panel: '2001VU', loc: 'A01', fin: '32MG', desc: 'VACU TOIL SYS-LAV PWR-A', ata: '38' },
+      { panel: '2001VU', loc: 'A02', fin: '45MG', desc: 'VACU TOIL SYS-LAV PWR-M/H/L', ata: '38' },
+      { panel: '2001VU', loc: 'A03', fin: '39MG', desc: 'VACU TOIL SYS-LAV PWR-D/B', ata: '38' },
+      { panel: '2001VU', loc: 'A04', fin: '34MG', desc: 'VACU TOIL SYS-LAV PWR-D/L/E/H', ata: '38' },
+      { panel: '2001VU', loc: 'A06', fin: '35MG', desc: 'VACU TOIL SYS-VACU-SYS', ata: '38' },
+      { panel: '2001VU', loc: 'A08', fin: '33MG', desc: 'VACU TOIL SYS-VACUUM-GEN', ata: '38' },
+      { panel: '2001VU', loc: 'B01', fin: '32MG', desc: 'VACU TOIL SYS-LAV PWR', ata: '38' },
+      { panel: '2001VU', loc: 'B02', fin: '2MB', desc: 'LAV AFT-HOT WATER-D/L', ata: '38' },
+      { panel: '2001VU', loc: 'B03', fin: '9MB', desc: 'LAV AFT-HOT WATER-E/F/H/L/M', ata: '38' },
+      { panel: '2001VU', loc: 'B04', fin: '39MG', desc: 'VACU TOIL SYS-LAV PWR', ata: '38' },
+      { panel: '2001VU', loc: 'B05', fin: '1MP', desc: 'WATER SYS-DRAIN', ata: '38' },
+      { panel: '2001VU', loc: 'B05', fin: '34MG', desc: 'VACU TOIL SYS-LAV PWR-E', ata: '38' },
+      { panel: '2001VU', loc: 'B06', fin: '1MA', desc: 'WATER SYS-QUANT-IND', ata: '38' },
+      { panel: '2001VU', loc: 'C03', fin: '9MB', desc: 'LAV AFT-HOT WATER-E/H', ata: '38' },
+      { panel: '2001VU', loc: 'F01', fin: '19MD', desc: 'WATER SYS-AIR-COMPRESSOR', ata: '38' },
+
+      // -------------------- ATA 46: INFORMATION SYSTEMS --------------------
+      { panel: '121VU', loc: 'L15', fin: '5TX1', desc: 'ATSU 1/SWTG', ata: '46' },
+      { panel: '121VU', loc: 'L16', fin: '3TX1', desc: 'ATSU 1', ata: '46' },
+      { panel: '121VU', loc: 'L17', fin: '6TX1', desc: 'DCDU 1', ata: '46' },
+      { panel: '121VU', loc: 'L18', fin: '6TX2', desc: 'DCDU 2', ata: '46' },
+
+      // -------------------- ATA 49: APU --------------------
+      { panel: '121VU', loc: 'K41', fin: '1KT', desc: 'APU/OIL/HTR/SPLY', ata: '49' },
+      { panel: '121VU', loc: 'L41', fin: '1KD', desc: 'APU/ECB/SPLY', ata: '49' },
+      { panel: '121VU', loc: 'L42', fin: '2KD', desc: 'APU/APU/CTL', ata: '49' },
+
+      // -------------------- ATA 52: DOORS --------------------
+      { panel: '121VU', loc: 'P10', fin: '13WN', desc: 'EIS/SLIDES/ARM AND WARN/GND', ata: '52' },
+      { panel: '121VU', loc: 'P11', fin: '15WN', desc: 'EIS/SLIDES/ARM AND WARN/FLT', ata: '52' },
+
+      { panel: '122VU', loc: 'T12', fin: '1MJ', desc: 'DOORS/CARGO', ata: '52' },
+      { panel: '122VU', loc: 'T13', fin: '1MQ', desc: 'DOORS/PAX/MONG', ata: '52' },
+      { panel: '122VU', loc: 'T13', fin: '1MQ', desc: 'DOORS CKPT LOCK', ata: '52' },
+
+      { panel: '2000VU', loc: 'A05', fin: '51DS', desc: 'DR AREA HTG PNLS-DR1-FPH-LH', ata: '52' },
+      { panel: '2000VU', loc: 'A06', fin: '52DS', desc: 'DR AREA HTG PNLS-DR1-FPH-RH', ata: '52' },
+      { panel: '2000VU', loc: 'A07', fin: '54DS', desc: 'DOOR AREA HTG PANELS-CTL', ata: '52' },
+
+      // -------------------- ATA 70: ENGINE --------------------
+      { panel: '49VU', loc: 'A01', fin: '1KC1', desc: 'ENGINE/1/HP FUEL SOV', ata: '70' },
+      { panel: '49VU', loc: 'A02', fin: '1KC2', desc: 'ENGINE/2/HP FUEL SOV', ata: '70' },
+      { panel: '49VU', loc: 'A03', fin: '1JH', desc: 'ENGINE/1 AND 2/IGN/SYS A', ata: '70' },
+      { panel: '49VU', loc: 'A04', fin: '2KS1', desc: 'ENGINE/1/FADEC A/AND EIU 1', ata: '70' },
+      { panel: '49VU', loc: 'A05', fin: '2KS2', desc: 'ENGINE/2/FADEC A/AND EIU 2', ata: '70' },
+
+      { panel: '121VU', loc: 'N39', fin: '1EN1', desc: 'ENGINE/ENG1/OIL/QTY', ata: '70' },
+      { panel: '121VU', loc: 'N40', fin: '2EN1', desc: 'ENGINE/ENG1/OIL/PRESS/AND REV SNSR/CHAN A', ata: '70' },
+      { panel: '121VU', loc: 'N41', fin: '1EN2', desc: 'ENGINE/ENG2/OIL/QTY', ata: '70' },
+      { panel: '121VU', loc: 'N42', fin: '2EN2', desc: 'ENGINE/ENG2/OIL/PRESS/AND REV SNSR/CHAN A', ata: '70' },
+      { panel: '121VU', loc: 'N44', fin: '1EG1', desc: 'ENG1/REV/LOCK', ata: '70' },
+      { panel: '121VU', loc: 'N45', fin: '1EG2', desc: 'ENG2/REV/LOCK', ata: '70' },
+      { panel: '121VU', loc: 'P39', fin: '2JH1', desc: 'ENGINE/IGN/ENG1/SYS A BAT', ata: '70' },
+      { panel: '121VU', loc: 'P40', fin: '2JH2', desc: 'ENGINE/IGN/ENG2/SYS A BAT', ata: '70' },
+      { panel: '121VU', loc: 'P41', fin: '3JH1', desc: 'ENGINE/IGN/ENG1/SYS B', ata: '70' },
+      { panel: '121VU', loc: 'P42', fin: '3JH2', desc: 'ENGINE/IGN/ENG2/SYS B', ata: '70' },
+      { panel: '121VU', loc: 'Q40', fin: '4KS2', desc: 'ENGINE/ENG2/FADEC B', ata: '70' },
+      { panel: '121VU', loc: 'R41', fin: '4KS1', desc: 'ENGINE/ENG1/FADEC B/AND EIU 1', ata: '70' },
+      { panel: '121VU', loc: 'R44', fin: '1EV', desc: 'ENGINE/ENG1 AND 2/EVMU', ata: '70' }
+    ];
+
+    // Función de comparación alfabética por Locación (Letra(s) primero, luego número)
+    function compareLocations(locA, locB) {
+      if (locA === 'N/A' && locB === 'N/A') return 0;
+      if (locA === 'N/A') return 1;
+      if (locB === 'N/A') return -1;
+
+      const matchA = locA.match(/^([A-Z]+)(\d+)$/i);
+      const matchB = locB.match(/^([A-Z]+)(\d+)$/i);
+
+      if (matchA && matchB) {
+        const lettersA = matchA[1].toUpperCase();
+        const lettersB = matchB[1].toUpperCase();
+        if (lettersA !== lettersB) {
+          return lettersA.localeCompare(lettersB);
+        }
+        return parseInt(matchA[2], 10) - parseInt(matchB[2], 10);
+      }
+      return locA.localeCompare(locB);
+    }
+
+    // Ordenar estrictamente por Panel y después alfabéticamente por Locación
+    const CB_DATA = [...RAW_CB_DATA].sort((a, b) => {
+      const panelDiff = PANEL_ORDER.indexOf(a.panel) - PANEL_ORDER.indexOf(b.panel);
+      if (panelDiff !== 0) return panelDiff;
+      const locDiff = compareLocations(a.loc, b.loc);
+      if (locDiff !== 0) return locDiff;
+      return a.fin.localeCompare(b.fin);
+    });
+
+    // Estado de la aplicación
+    let selectedPanelFilter = 'TODOS';
+    let searchQuery = '';
+    let activeVisualPanel = '49VU';
+    let activeVisualLoc = 'A01';
+    let modalContext = { panel: '49VU', loc: 'A01' };
+
+    window.addEventListener('DOMContentLoaded', () => {
+      generateAppIcons();
+      renderPanelPills();
+      filterAndRenderResults();
+      selectVisualPanel('49VU', 'A01');
+// ... existing code ... -->
+    // Genera un PNG de 180x180 a partir del ícono del Circuit Breaker verde para Apple Touch Icon (iPhone Home Screen) y Favicon
+    function generateAppIcons() {
+      try {
+        const canvas = document.createElement('canvas');
+        canvas.width = 180;
+        canvas.height = 180;
+        const ctx = canvas.getContext('2d');
+        if (!ctx) return;
+
+        // Fondo metálico oscuro redondeado
+        const bgGrad = ctx.createLinearGradient(0, 0, 180, 180);
+        bgGrad.addColorStop(0, '#48515c');
+        bgGrad.addColorStop(0.5, '#2a313a');
+        bgGrad.addColorStop(1, '#171c22');
+        ctx.fillStyle = bgGrad;
+        ctx.beginPath();
+        ctx.roundRect(0, 0, 180, 180, 38);
+        ctx.fill();
+
+        // Trazas de circuito sutiles
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.16)';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.moveTo(0, 88); ctx.lineTo(38, 88); ctx.lineTo(52, 74); ctx.lineTo(128, 74); ctx.lineTo(142, 88); ctx.lineTo(180, 88);
+        ctx.moveTo(0, 108); ctx.lineTo(34, 108); ctx.lineTo(48, 122); ctx.lineTo(132, 122); ctx.lineTo(146, 108); ctx.lineTo(180, 108);
+        ctx.stroke();
+
+        // Rayo blanco superior
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.moveTo(97, 18);
+        ctx.lineTo(72, 52);
+        ctx.lineTo(89, 52);
+        ctx.lineTo(80, 73);
+        ctx.lineTo(108, 39);
+        ctx.lineTo(91, 39);
+        ctx.closePath();
+        ctx.fill();
+
+        // Cavidad oscura del C/B
+        ctx.fillStyle = '#090d12';
+        ctx.beginPath();
+        ctx.roundRect(53, 72, 74, 92, 18);
+        ctx.fill();
+
+        // Gradiente verde oliva Airbus
+        const greenGrad = ctx.createLinearGradient(58, 0, 122, 0);
+        greenGrad.addColorStop(0, '#36522f');
+        greenGrad.addColorStop(0.35, '#5d8451');
+        greenGrad.addColorStop(0.7, '#46683d');
+        greenGrad.addColorStop(1, '#293f23');
+
+        // Cuerpo inferior verde
+        ctx.fillStyle = greenGrad;
+        ctx.beginPath();
+        ctx.roundRect(65, 97, 50, 60, 11);
+        ctx.fill();
+
+        // Banda roja de disparo
+        const redGrad = ctx.createLinearGradient(58, 0, 122, 0);
+        redGrad.addColorStop(0, '#8f1d1d');
+        redGrad.addColorStop(0.38, '#dc2626');
+        redGrad.addColorStop(1, '#7f1d1d');
+        ctx.fillStyle = redGrad;
+        ctx.beginPath();
+        ctx.roundRect(59, 87, 62, 11, 4);
+        ctx.fill();
+
+        // Cabezal superior verde
+        ctx.fillStyle = greenGrad;
+        ctx.beginPath();
+        ctx.roundRect(57, 76, 66, 13, 6);
+        ctx.fill();
+
+        const pngDataUrl = canvas.toDataURL('image/png');
+        const appleLink = document.getElementById('dynamic-apple-icon');
+        if (appleLink) appleLink.href = pngDataUrl;
+      } catch (err) {
+        console.warn('No se pudo generar el Apple Touch Icon:', err);
+      }
+    }
+
+    // Alternar tema oscuro/claro
+    function toggleTheme() {
+      document.documentElement.classList.toggle('dark');
+    }
+
+    // Cambiar entre Buscador y Ubicación de Paneles
+    function switchView(viewName) {
+      const searchSec = document.getElementById('view-search');
+      const panelsSec = document.getElementById('view-panels');
+      const tabSearch = document.getElementById('tab-search');
+      const tabPanels = document.getElementById('tab-panels');
+
+      if (viewName === 'search') {
+        searchSec.classList.remove('hidden');
+        panelsSec.classList.add('hidden');
+        tabSearch.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1.5 bg-sky-500 text-slate-950 shadow-sm';
+        tabPanels.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1.5 text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white';
+      } else {
+        searchSec.classList.add('hidden');
+        panelsSec.classList.remove('hidden');
+        tabPanels.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1.5 bg-sky-500 text-slate-950 shadow-sm';
+        tabSearch.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1.5 text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white';
+      }
+    }
+
+    // Renderizar pestañas de filtro por panel con conteo
+    function renderPanelPills() {
+      const container = document.getElementById('panel-pills');
+      const tabs = ['TODOS', ...PANEL_ORDER];
+
+      container.innerHTML = tabs.map(panelId => {
+        const count = panelId === 'TODOS'
+          ? CB_DATA.length
+          : CB_DATA.filter(item => item.panel === panelId).length;
+        const isActive = selectedPanelFilter === panelId;
+
+        return `
+          <button
+            onclick="setPanelFilter('${panelId}')"
+            class="px-3 py-1.5 rounded-xl text-xs font-mono font-semibold whitespace-nowrap transition border flex items-center gap-1.5 ${
+              isActive
+                ? 'bg-sky-500 text-slate-950 border-sky-400 shadow-sm'
+                : 'bg-slate-50 dark:bg-cockpit-950 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-800 hover:border-sky-400'
+            }"
+          >
+            <span>${panelId}</span>
+            <span class="px-1.5 py-0.2 rounded text-[10px] ${isActive ? 'bg-slate-950/20 text-slate-950' : 'bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-400'}">${count}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function setPanelFilter(panelId) {
+      selectedPanelFilter = panelId;
+      renderPanelPills();
+      filterAndRenderResults();
+    }
+
+    function clearSearch() {
+      searchQuery = '';
+      const input = document.getElementById('search-input');
+      input.value = '';
+      document.getElementById('clear-search').classList.add('hidden');
+      input.focus();
+      filterAndRenderResults();
+    }
+
+    // Filtrar y renderizar resultados agrupados por Panel y ordenados alfabéticamente por Locación
+    function filterAndRenderResults() {
+      const q = searchQuery.toLowerCase();
+
+      const filtered = CB_DATA.filter(item => {
+        if (selectedPanelFilter !== 'TODOS' && item.panel !== selectedPanelFilter) {
+          return false;
+        }
+        if (!q) return true;
+        return (
+          item.loc.toLowerCase().includes(q) ||
+          item.fin.toLowerCase().includes(q) ||
+          item.desc.toLowerCase().includes(q) ||
+          item.panel.toLowerCase().includes(q) ||
+          (`ata ${item.ata}`).includes(q) ||
+          item.ata.toLowerCase().includes(q)
+        );
+      });
+
+      document.getElementById('results-count').textContent = `${filtered.length} ${filtered.length === 1 ? 'registro' : 'registros'}`;
+
+      const container = document.getElementById('grouped-results-container');
+      const emptyState = document.getElementById('empty-state');
+
+      if (filtered.length === 0) {
+        container.innerHTML = '';
+        emptyState.classList.remove('hidden');
+        return;
+      }
+
+      emptyState.classList.add('hidden');
+
+      // Agrupar resultados por panel manteniendo PANEL_ORDER
+      const panelsPresent = PANEL_ORDER.filter(p => filtered.some(item => item.panel === p));
+
+      container.innerHTML = panelsPresent.map(panelId => {
+        const items = filtered.filter(item => item.panel === panelId);
+        const meta = PANEL_META[panelId];
+
+        const rowsHtml = items.map(item => `
+          <tr onclick="openCbModal('${item.panel}', '${escapeAttr(item.loc)}', '${escapeAttr(item.fin)}')" class="hover:bg-sky-500/5 dark:hover:bg-slate-800/60 cursor-pointer transition group">
+            <td class="py-2.5 px-4 font-mono text-xs font-bold text-amber-600 dark:text-amber-300 w-28">
+              ${highlightMatch(item.loc, searchQuery)}
+            </td>
+            <td class="py-2.5 px-4 font-mono text-xs font-semibold text-emerald-700 dark:text-emerald-400 w-32">
+              ${highlightMatch(item.fin, searchQuery)}
+            </td>
+            <td class="py-2.5 px-4 text-slate-800 dark:text-slate-200 font-medium text-xs sm:text-sm">
+              ${highlightMatch(item.desc, searchQuery)}
+            </td>
+            <td class="py-2.5 px-4 text-center w-20">
+              <span class="font-mono text-xs text-slate-600 dark:text-slate-400 bg-slate-100 dark:bg-slate-800 px-2 py-0.5 rounded">${item.ata}</span>
+            </td>
+            <td class="py-2.5 px-4 text-right w-28">
+              <span class="inline-flex items-center gap-1 text-xs font-medium text-slate-400 group-hover:text-sky-600 dark:group-hover:text-sky-400 transition">
+                Ubicar
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+              </span>
+            </td>
+          </tr>
+        `).join('');
+
+        const mobileCardsHtml = items.map(item => `
+          <div onclick="openCbModal('${item.panel}', '${escapeAttr(item.loc)}', '${escapeAttr(item.fin)}')" class="p-3.5 hover:bg-slate-50 dark:hover:bg-slate-800/50 active:bg-slate-100 dark:active:bg-slate-800 cursor-pointer transition space-y-1.5">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-1.5">
+                <span class="px-2 py-0.5 rounded-md font-mono text-xs font-bold bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30">${highlightMatch(item.loc, searchQuery)}</span>
+                <span class="px-2 py-0.5 rounded-md font-mono text-xs font-semibold bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border border-emerald-500/30">${highlightMatch(item.fin, searchQuery)}</span>
+              </div>
+              <span class="font-mono text-[11px] text-slate-500 dark:text-slate-400">ATA ${item.ata}</span>
+            </div>
+            <div class="text-xs font-medium text-slate-800 dark:text-slate-200 leading-snug">
+              ${highlightMatch(item.desc, searchQuery)}
+            </div>
+          </div>
+        `).join('');
+
+        return `
+          <div class="bg-white dark:bg-cockpit-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-sm overflow-hidden">
+            <!-- Encabezado de Grupo por Panel -->
+            <div class="px-4 py-3 bg-slate-100/90 dark:bg-cockpit-850 border-b border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div class="flex items-center gap-2.5 flex-wrap">
+                <span class="px-2.5 py-1 rounded-lg font-mono text-xs font-bold bg-sky-500 text-slate-950 shadow-sm">${panelId}</span>
+                <span class="text-xs font-bold uppercase tracking-wide text-slate-800 dark:text-slate-200">${meta.zoneTitle}</span>
+              </div>
+              <div class="flex items-center gap-3">
+                <span class="text-xs font-mono text-slate-500 dark:text-slate-400">${items.length} C/Bs</span>
+                <button onclick="jumpToPanelDiagram('${panelId}')" class="text-xs font-semibold text-sky-600 dark:text-sky-400 hover:underline flex items-center gap-1">
+                  Ver plano del panel
+                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
+                </button>
+              </div>
+            </div>
+
+            <!-- Tabla Desktop -->
+            <div class="hidden sm:block overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead class="bg-slate-50 dark:bg-cockpit-950/60 border-b border-slate-200 dark:border-slate-800 text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                  <tr>
+                    <th class="py-2.5 px-4 w-28">Locación</th>
+                    <th class="py-2.5 px-4 w-32">FIN Number</th>
+                    <th class="py-2.5 px-4">Sistema / Descripción</th>
+                    <th class="py-2.5 px-4 w-20 text-center">ATA</th>
+                    <th class="py-2.5 px-4 w-28 text-right">Plano</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100 dark:divide-slate-800/80">
+                  ${rowsHtml}
+                </tbody>
+              </table>
+            </div>
+
+            <!-- Tarjetas Móviles -->
+            <div class="sm:hidden divide-y divide-slate-100 dark:divide-slate-800/90">
+              ${mobileCardsHtml}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function highlightMatch(text, query) {
+      if (!query) return escapeHtml(text);
+      const safeText = escapeHtml(text);
+      const escapedQuery = query.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      const regex = new RegExp(`(${escapedQuery})`, 'gi');
+      return safeText.replace(regex, '<mark class="bg-amber-400/35 text-amber-900 dark:text-amber-200 rounded px-0.5">$1</mark>');
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function escapeAttr(str) {
+      return String(str).replace(/'/g, "\\'");
+    }
+
+    function jumpToPanelDiagram(panelId) {
+      switchView('panels');
+      selectVisualPanel(panelId);
+    }
+
+    // =========================================================
+    // MODAL DE UBICACIÓN RÁPIDA AL HACER CLIC EN UN C/B
+    // =========================================================
+    function openCbModal(panel, loc, fin) {
+      modalContext = { panel, loc };
+      const matches = CB_DATA.filter(c => c.panel === panel && c.loc === loc);
+      const primary = matches.find(c => c.fin === fin) || matches[0];
+      const meta = PANEL_META[panel] || PANEL_META['49VU'];
+
+      document.getElementById('modal-panel-badge').textContent = panel;
+      document.getElementById('modal-loc-badge').textContent = `LOC: ${loc}`;
+      document.getElementById('modal-fin-badge').textContent = `FIN: ${primary ? primary.fin : fin}`;
+      document.getElementById('modal-grid-title').textContent = panel;
+      document.getElementById('modal-physical-loc').querySelector('span').textContent = `${meta.zoneTitle} — ${meta.description}`;
+
+      document.getElementById('modal-desc-list').innerHTML = matches.map(m => `
+        <div class="flex items-center justify-between gap-2 p-2 rounded-lg bg-slate-50 dark:bg-cockpit-950 border border-slate-200 dark:border-slate-800">
+          <div class="text-xs font-bold text-slate-900 dark:text-white">${escapeHtml(m.desc)}</div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <span class="px-2 py-0.5 rounded font-mono text-[11px] font-bold bg-emerald-500/15 text-emerald-700 dark:text-emerald-400">FIN ${escapeHtml(m.fin)}</span>
+            <span class="px-1.5 py-0.5 rounded font-mono text-[11px] bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-400">ATA ${m.ata}</span>
+          </div>
+        </div>
+      `).join('');
+
+      renderDynamicPanelMatrix('modal-mini-grid', panel, loc, true);
+
+      const modal = document.getElementById('cb-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeModal() {
+      const modal = document.getElementById('cb-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function openInPanelExplorer() {
+      closeModal();
+      switchView('panels');
+      selectVisualPanel(modalContext.panel, modalContext.loc);
+    }
+
+    // =========================================================
+    // EXPLORADOR VISUAL DE PANELES Y CUADRÍCULA DINÁMICA
+    // =========================================================
+    function selectVisualPanel(panelKey, targetLoc = null) {
+      activeVisualPanel = panelKey;
+      const meta = PANEL_META[panelKey];
+
+      document.getElementById('visual-panel-title').textContent = `PANEL ${meta.name}`;
+      document.getElementById('visual-panel-badge').textContent = meta.zoneTitle;
+      document.getElementById('visual-panel-desc').textContent = meta.description;
+
+      // Actualizar botones de zona física
+      document.querySelectorAll('.zone-btn').forEach(btn => {
+        btn.className = 'zone-btn p-2.5 rounded-xl border text-left transition bg-slate-50 dark:bg-cockpit-950 border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:border-slate-400';
+      });
+      const activeBtn = document.getElementById(meta.btnId);
+      if (activeBtn) {
+        activeBtn.className = 'zone-btn p-2.5 rounded-xl border text-left transition bg-sky-500/15 border-sky-500 text-slate-900 dark:text-white';
+      }
+
+      // Actualizar SVG del avión
+      ['svg-zone-49VU', 'svg-zone-105VU', 'svg-zone-106VU', 'svg-zone-121VU', 'svg-zone-2000VU', 'svg-zone-2001VU'].forEach(id => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        if (id === meta.svgId) {
+          el.setAttribute('fill', '#0284c7');
+          el.setAttribute('stroke', '#38bdf8');
+          el.setAttribute('stroke-width', '2');
+        } else {
+          el.setAttribute('fill', '#1e293b');
+          el.setAttribute('stroke', '#64748b');
+          el.setAttribute('stroke-width', '1.2');
+        }
+      });
+
+      // Sub-pestañas para el grupo Cockpit Rear Panel (121VU - 125VU)
+      const rearTabs = document.getElementById('rear-subtabs');
+      if (['121VU', '122VU', '123VU', '124VU', '125VU'].includes(panelKey)) {
+        rearTabs.classList.remove('hidden');
+        ['121VU', '122VU', '123VU', '124VU', '125VU'].forEach(sub => {
+          const b = document.getElementById(`sub-${sub}`);
+          b.className = sub === panelKey
+            ? 'px-2.5 py-1 rounded-lg text-xs font-mono font-semibold bg-sky-500 text-slate-950'
+            : 'px-2.5 py-1 rounded-lg text-xs font-mono font-semibold text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white';
+        });
+      } else {
+        rearTabs.classList.add('hidden');
+      }
+
+      const panelItems = CB_DATA.filter(c => c.panel === panelKey);
+      const chosenLoc = targetLoc || (panelItems[0] ? panelItems[0].loc : '');
+      activeVisualLoc = chosenLoc;
+
+      renderDynamicPanelMatrix('panel-grid-container', panelKey, chosenLoc, false);
+      updateVisualCellDetail(panelKey, chosenLoc);
+    }
+
+    // Construye dinámicamente la matriz de filas (letras) x columnas (números) reales de cada panel
+    function renderDynamicPanelMatrix(containerId, panelKey, highlightedLoc, isCompact) {
+      const container = document.getElementById(containerId);
+      const items = CB_DATA.filter(c => c.panel === panelKey);
+
+      // Extraer todas las filas (letras) y columnas (números) presentes en ese panel
+      const rowSet = new Set();
+      const colSet = new Set();
+      const locMap = {};
+      let hasNA = false;
+
+      items.forEach(item => {
+        if (!locMap[item.loc]) locMap[item.loc] = [];
+        locMap[item.loc].push(item);
+
+        if (item.loc === 'N/A') {
+          hasNA = true;
+          return;
+        }
+        const m = item.loc.match(/^([A-Z]+)(\d+)$/i);
+        if (m) {
+          rowSet.add(m[1].toUpperCase());
+          colSet.add(m[2]);
+        }
+      });
+
+      const rows = Array.from(rowSet).sort((a, b) => a.localeCompare(b));
+      const cols = Array.from(colSet).sort((a, b) => parseInt(a, 10) - parseInt(b, 10));
+      const cellSize = isCompact ? 'w-10 h-7 text-[10px]' : 'w-11 h-8 text-[11px]';
+
+      let html = rows.map(row => {
+        const cells = cols.map(col => {
+          const coord = `${row}${col}`;
+          const cbs = locMap[coord] || [];
+          const hasCb = cbs.length > 0;
+          const isSelected = coord === highlightedLoc;
+
+          if (!hasCb) {
+            return `<div class="${cellSize} rounded-md bg-slate-800/40 border border-slate-800/70 flex items-center justify-center font-mono text-slate-600 select-none">${col}</div>`;
+          }
+
+          const titleText = cbs.map(c => `${c.loc} (${c.fin}): ${c.desc}`).join(' | ');
+          const activeClasses = isSelected
+            ? 'bg-amber-400 text-slate-950 border-amber-300 font-bold cb-highlight-pulse scale-105 z-10'
+            : 'bg-sky-500/25 hover:bg-sky-500/40 text-sky-300 border-sky-500/40 font-semibold cursor-pointer';
+
+          const clickHandler = isCompact ? '' : `onclick="handleGridCellClick('${panelKey}', '${coord}')"`;
+
+          return `
+            <button
+              type="button"
+              ${clickHandler}
+              title="${escapeHtml(titleText)}"
+              class="${cellSize} rounded-md border font-mono flex items-center justify-center transition shrink-0 ${activeClasses}"
+            >
+              ${coord}
+            </button>
+          `;
+        }).join('');
+
+        return `
+          <div class="flex items-center gap-1.5">
+            <span class="w-8 shrink-0 font-mono text-[11px] font-bold text-slate-400 text-right pr-1">${row}</span>
+            <div class="flex items-center gap-1">${cells}</div>
+          </div>
+        `;
+      }).join('');
+
+      if (hasNA) {
+        const isSelected = highlightedLoc === 'N/A';
+        const activeClasses = isSelected
+          ? 'bg-amber-400 text-slate-950 border-amber-300 font-bold cb-highlight-pulse'
+          : 'bg-sky-500/25 hover:bg-sky-500/40 text-sky-300 border-sky-500/40 font-semibold cursor-pointer';
+        const clickHandler = isCompact ? '' : `onclick="handleGridCellClick('${panelKey}', 'N/A')"`;
+        html += `
+          <div class="flex items-center gap-1.5 pt-1">
+            <span class="w-8 shrink-0 font-mono text-[10px] font-bold text-slate-400 text-right pr-1">VAR</span>
+            <button type="button" ${clickHandler} class="px-3 h-7 rounded-md border font-mono text-[11px] transition ${activeClasses}">N/A (AVNCS VENT/EXTC/FAN)</button>
+          </div>
+        `;
+      }
+
+      container.innerHTML = html;
+    }
+
+    function handleGridCellClick(panelKey, coord) {
+      activeVisualLoc = coord;
+      renderDynamicPanelMatrix('panel-grid-container', panelKey, coord, false);
+      updateVisualCellDetail(panelKey, coord);
+    }
+
+    function updateVisualCellDetail(panelKey, coord) {
+      const items = CB_DATA.filter(c => c.panel === panelKey && c.loc === coord);
+      document.getElementById('detail-coord-badge').textContent = `${panelKey} — ${coord}`;
+      const listEl = document.getElementById('detail-cb-list');
+
+      if (items.length === 0) {
+        listEl.innerHTML = `<p class="text-slate-500 dark:text-slate-400">Sin registros en esta coordenada.</p>`;
+        return;
+      }
+
+      listEl.innerHTML = items.map(item => `
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 p-2.5 rounded-lg bg-white dark:bg-cockpit-950 border border-slate-200 dark:border-slate-800">
+          <div class="flex items-center gap-2 flex-wrap">
+            <span class="px-2 py-0.5 rounded font-mono font-bold bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border border-emerald-500/30">FIN ${escapeHtml(item.fin)}</span>
+            <span class="font-semibold text-slate-900 dark:text-white">${escapeHtml(item.desc)}</span>
+          </div>
+          <span class="font-mono text-[11px] text-slate-500 dark:text-slate-400 shrink-0">Panel ${item.panel} • ATA ${item.ata}</span>
+        </div>
+      `).join('');
+    }
+  </script>
+</body>
+</html>
